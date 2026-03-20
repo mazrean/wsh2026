@@ -1,3 +1,4 @@
+import { useCallback, useRef } from "react";
 import { Helmet } from "react-helmet";
 
 import { SearchPage } from "@web-speed-hackathon-2026/client/src/components/application/SearchPage";
@@ -9,10 +10,21 @@ import { fetchJSON } from "@web-speed-hackathon-2026/client/src/utils/fetchers";
 export const SearchContainer = () => {
   const [searchParams] = useSearchParams();
   const query = searchParams.get("q") || "";
+  const sentimentRef = useRef<string>("neutral");
+
+  const searchFetcher = useCallback(async (url: string): Promise<Models.Post[]> => {
+    const res = await fetchJSON(url);
+    if (Array.isArray(res)) {
+      return res as Models.Post[];
+    }
+    const data = res as { posts: Models.Post[]; sentiment: string };
+    sentimentRef.current = data.sentiment;
+    return data.posts;
+  }, []);
 
   const { data: posts, fetchMore } = useInfiniteFetch<Models.Post>(
     query ? `/api/v1/search?q=${encodeURIComponent(query)}` : "",
-    fetchJSON,
+    searchFetcher,
   );
 
   return (
@@ -20,7 +32,12 @@ export const SearchContainer = () => {
       <Helmet>
         <title>検索 - CaX</title>
       </Helmet>
-      <SearchPage query={query} results={posts} initialValues={{ searchText: query }} />
+      <SearchPage
+        query={query}
+        results={posts}
+        isNegative={sentimentRef.current === "negative"}
+        initialValues={{ searchText: query }}
+      />
     </InfiniteScroll>
   );
 };

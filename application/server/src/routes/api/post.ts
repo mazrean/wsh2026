@@ -11,6 +11,7 @@ postRouter.get("/posts", async (req, res) => {
     offset: req.query["offset"] != null ? Number(req.query["offset"]) : undefined,
   });
 
+  res.header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
   return res.status(200).type("application/json").send(posts);
 });
 
@@ -21,6 +22,7 @@ postRouter.get("/posts/:postId", async (req, res) => {
     throw new httpErrors.NotFound();
   }
 
+  res.header("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).type("application/json").send(post);
 });
 
@@ -33,6 +35,7 @@ postRouter.get("/posts/:postId/comments", async (req, res) => {
     },
   });
 
+  res.header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
   return res.status(200).type("application/json").send(posts);
 });
 
