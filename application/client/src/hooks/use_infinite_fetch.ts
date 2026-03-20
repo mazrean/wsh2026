@@ -36,11 +36,13 @@ export function useInfiniteFetch<T>(
       offset,
     };
 
-    void fetcher(apiPath).then(
+    const separator = apiPath.includes('?') ? '&' : '?';
+    const url = `${apiPath}${separator}limit=${LIMIT}&offset=${offset}`;
+    void fetcher(url).then(
       (allData) => {
         setResult((cur) => ({
           ...cur,
-          data: [...cur.data, ...allData.slice(offset, offset + LIMIT)],
+          data: [...cur.data, ...allData],
           isLoading: false,
         }));
         internalRef.current = {
