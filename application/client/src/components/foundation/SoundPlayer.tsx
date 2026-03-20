@@ -4,15 +4,15 @@ import { AspectRatioBox } from "@web-speed-hackathon-2026/client/src/components/
 import { FontAwesomeIcon } from "@web-speed-hackathon-2026/client/src/components/foundation/FontAwesomeIcon";
 import { SoundWaveSVG } from "@web-speed-hackathon-2026/client/src/components/foundation/SoundWaveSVG";
 import { useFetch } from "@web-speed-hackathon-2026/client/src/hooks/use_fetch";
-import { fetchBinary } from "@web-speed-hackathon-2026/client/src/utils/fetchers";
-import { getSoundPath } from "@web-speed-hackathon-2026/client/src/utils/get_path";
+import { fetchJSON } from "@web-speed-hackathon-2026/client/src/utils/fetchers";
+import { getSoundPath, getSoundPeaksPath } from "@web-speed-hackathon-2026/client/src/utils/get_path";
 
 interface Props {
   sound: Models.Sound;
 }
 
 export const SoundPlayer = ({ sound }: Props) => {
-  const { data } = useFetch(getSoundPath(sound.id), fetchBinary);
+  const { data } = useFetch(getSoundPeaksPath(sound.id), fetchJSON<{ max: number; peaks: number[] }>);
 
   const [currentTimeRatio, setCurrentTimeRatio] = useState(0);
   const handleTimeUpdate = useCallback<ReactEventHandler<HTMLAudioElement>>((ev) => {
@@ -56,7 +56,7 @@ export const SoundPlayer = ({ sound }: Props) => {
           <AspectRatioBox aspectHeight={1} aspectWidth={10}>
             <div className="relative h-full w-full">
               <div className="absolute inset-0 h-full w-full">
-                {data != null ? <SoundWaveSVG soundData={data} /> : null}
+                {data != null ? <SoundWaveSVG peaksData={data} /> : null}
               </div>
               <div
                 className="bg-cax-surface-subtle absolute inset-0 h-full w-full opacity-75"
