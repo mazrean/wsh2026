@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "skills": {
+    "checking-wsh-vrt": {
+      "source": "mazrean/agent-skills",
+      "sourceType": "github",
+      "computedHash": "dfa03514bdb90a6225a9828b49ed2220175e19cab53c2b145b2ef4aead05f0fb"
+    },
+    "planning-wsh-improvements": {
+      "source": "mazrean/agent-skills",
+      "sourceType": "github",
+      "computedHash": "b3b9390586189c01f9ae07359a3136f8549125eb2dc3ba9e87cdd52ec5bb1498"
+    },
+    "winning-web-speed-hackathon": {
+      "source": "mazrean/agent-skills",
+      "sourceType": "github",
+      "computedHash": "205d8b3b839ede3d8658d5038a1335f83aba586229bcc10404826a83301b0eff"
+    }
+  }
+}
