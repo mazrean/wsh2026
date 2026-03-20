@@ -45,6 +45,7 @@ userRouter.get("/users/:username", async (req, res) => {
     throw new httpErrors.NotFound();
   }
 
+  res.header("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).type("application/json").send(user);
 });
 
@@ -67,5 +68,6 @@ userRouter.get("/users/:username/posts", async (req, res) => {
     },
   });
 
+  res.header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
   return res.status(200).type("application/json").send(posts);
 });

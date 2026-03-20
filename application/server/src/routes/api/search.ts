@@ -58,5 +58,6 @@ searchRouter.get("/search", async (req, res) => {
     subQuery: false,
   });
 
+  res.header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
   return res.status(200).type("application/json").send(posts);
 });
