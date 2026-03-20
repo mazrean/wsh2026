@@ -28,9 +28,9 @@ This repo includes an official scoring tool at `scoring-tool/`. Run it locally:
 ```bash
 cd scoring-tool && pnpm install
 # Full scoring (all 14 targets)
-pnpm start http://localhost:3000
+pnpm start http://wsh.localhost:1355
 # Single target
-pnpm start http://localhost:3000 --targetName "ホームを開く"
+pnpm start http://wsh.localhost:1355 --targetName "ホームを開く"
 ```
 
 Available target names:
@@ -42,7 +42,7 @@ Available target names:
 1. **Clone and run** the app locally. Confirm it builds and serves.
 2. **Run scoring tool** locally on all scored pages. Record baseline scores:
    ```bash
-   cd scoring-tool && pnpm start http://localhost:3000
+   cd scoring-tool && pnpm start http://wsh.localhost:1355
    ```
 3. **Analyze the bundle**:
    ```bash
@@ -134,18 +134,19 @@ After every major change:
 1. Build → verify no errors
    cd application && pnpm run build
 
-2. Start the server
-   cd application && pnpm run start &
+2. Start the server via portless
+   portless proxy start 2>/dev/null || true
+   cd application && portless wsh pnpm run start &
 
 3. Run scoring tool on affected pages
-   cd scoring-tool && pnpm start http://localhost:3000 --targetName "ホームを開く"
+   cd scoring-tool && pnpm start http://wsh.localhost:1355 --targetName "ホームを開く"
    # Or run all targets:
-   cd scoring-tool && pnpm start http://localhost:3000
+   cd scoring-tool && pnpm start http://wsh.localhost:1355
 
 4. Run VRT (e2e tests)
-   cd application/e2e && pnpm exec playwright test
+   cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test
    # Single test file:
-   cd application/e2e && pnpm exec playwright test src/home.test.ts
+   cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test src/home.test.ts
 
 5. Compare scores to previous baseline
 

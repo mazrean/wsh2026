@@ -23,7 +23,7 @@ This project uses Playwright VRT with the following configuration (`application/
 - **Timeouts**: test 300s, action 30s, navigation 30s
 - **Retries**: 1
 - **Workers**: CPU count / 2 (adjustable via `E2E_WORKERS` env var)
-- **Base URL**: `http://localhost:3000` (adjustable via `E2E_BASE_URL` env var)
+- **Base URL**: `http://wsh.localhost:1355` via portless (adjustable via `E2E_BASE_URL` env var, default fallback: `http://localhost:3000`)
 - **Global setup**: `POST /api/v1/initialize` is called before all tests (DB reset)
 
 ### Test Files (9 test suites)
@@ -56,16 +56,19 @@ Available helper functions used in tests:
 # 1. Install Playwright browsers (first time only)
 cd application/e2e && pnpm exec playwright install --with-deps chromium
 
-# 2. Build and start the app
-cd application && pnpm run build && pnpm run start &
+# 2. Start the portless proxy (first time only)
+portless proxy start 2>/dev/null || true
 
-# 3. Run all VRT tests
-cd application/e2e && pnpm exec playwright test
+# 3. Build and start the app via portless
+cd application && pnpm run build && portless wsh pnpm run start &
 
-# 4. Run a single test file
-cd application/e2e && pnpm exec playwright test src/home.test.ts
+# 4. Run all VRT tests
+cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test
 
-# 5. If tests fail, review diffs
+# 5. Run a single test file
+cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test src/home.test.ts
+
+# 6. If tests fail, review diffs
 cd application/e2e && pnpm exec playwright show-report
 ```
 
@@ -81,12 +84,15 @@ cd application/e2e && pnpm exec playwright show-report
 Run the full VRT check cycle:
 
 ```bash
-# Build and start (ensure latest changes are reflected)
-cd application && pnpm run build && pnpm run start &
+# Start portless proxy if not running
+portless proxy start 2>/dev/null || true
+
+# Build and start via portless (ensure latest changes are reflected)
+cd application && pnpm run build && portless wsh pnpm run start &
 
 # Wait for server to be ready, then run VRT
-timeout 60 bash -c 'until curl -s http://localhost:3000 > /dev/null 2>&1; do sleep 1; done'
-cd application/e2e && pnpm exec playwright test
+timeout 60 bash -c 'until curl -s http://wsh.localhost:1355 > /dev/null 2>&1; do sleep 1; done'
+cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test
 ```
 
 **If VRT passes**: Commit immediately. This is your new safe checkpoint.
@@ -115,7 +121,7 @@ cd application/e2e && pnpm exec playwright test
 4. **For intentional changes** (only if regulation allows):
    ```bash
    # Update baseline snapshots
-   cd application/e2e && pnpm exec playwright test --update-snapshots
+   cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test --update-snapshots
 
    # Verify the new baselines look correct
    cd application/e2e && pnpm exec playwright show-report
@@ -152,8 +158,8 @@ After VRT passes, confirm score impact using the in-repo scoring tool:
 
 ```bash
 # Run scoring on specific target
-cd scoring-tool && pnpm start http://localhost:3000 --targetName "ホームを開く"
+cd scoring-tool && pnpm start http://wsh.localhost:1355 --targetName "ホームを開く"
 
 # Run all scoring targets
-cd scoring-tool && pnpm start http://localhost:3000
+cd scoring-tool && pnpm start http://wsh.localhost:1355
 ```
