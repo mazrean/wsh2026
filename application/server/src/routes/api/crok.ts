@@ -14,6 +14,7 @@ const response = fs.readFileSync(path.join(__dirname, "crok-response.md"), "utf-
 
 crokRouter.get("/crok/suggestions", async (_req, res) => {
   const suggestions = await QaSuggestion.findAll({ logging: false });
+  res.header("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
   res.json({ suggestions: suggestions.map((s) => s.question) });
 });
 
