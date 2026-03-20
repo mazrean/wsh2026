@@ -32,7 +32,7 @@ Generated: 2026-03-20 (Updated with latest scoring results)
 
 ユーザーフロー合計: **46.50** / 250
 
-## **総合: 534.85 / 1150 (暫定 3位)**
+## **総合: 694.15 / 1150 (暫定 15位) — 最新スコア (2026-03-21)**
 
 ### メトリクス別分析
 
@@ -81,19 +81,75 @@ wsh-022 (lazy sound loading), wsh-023 (unused deps)
 | | 8 | /wsh-027-non-blocking-auth | Runtime | +10-30 pts | Medium | 全ページ FCP/SI |
 | **4: API改善** | 9 | /wsh-033-optimize-sequelize-scope | Server | +10-20 pts | Low | 検索 LCP/SI |
 
+### Phase 5: 新規改善 (2026-03-21 追加)
+
+最新スコア分析 (694.15点) に基づく追加施策:
+
+| # | Command | Skill | Category | Est. Impact | Risk | Effort |
+|---|---------|-------|----------|-------------|------|--------|
+| 10 | /wsh-039-post-upload-fix | (wsh-030 参照) | Runtime | +50 pts | Medium | Medium |
+| 11 | /wsh-035-lazy-crok-newpost | wsh-lazy-modal | Bundle | +20-40 pts | Low | Small |
+| 12 | /wsh-034-crok-sse-batching | wsh-sse-optimization | Server | +20-25 pts | Low | Small |
+| 13 | /wsh-038-dm-flow-optimization | — | Runtime | +15-25 pts | Low | Small |
+| 14 | /wsh-037-splitchunks-optimize | wsh-code-splitting | Bundle | +10-30 pts | Low | Small |
+| 15 | /wsh-036-font-preload | wsh-font-optimization | Network | +10-20 pts | Low | Small |
+| 16 | /wsh-040-critical-css-inline | — | CSS | +5-15 pts | Low | Small |
+
+### 最新スコア内訳 (2026-03-21)
+
+| テスト項目 | CLS | FCP | LCP | SI | TBT | 合計 |
+|---|---|---|---|---|---|---|
+| ホームを開く | 25.00 | 6.70 | 1.00 | 0.30 | 0.00 | 33.00 |
+| 投稿詳細 | 25.00 | 7.00 | 5.00 | 8.00 | 16.20 | 61.20 |
+| 写真つき投稿詳細 | 25.00 | 9.00 | 5.75 | 7.10 | 16.50 | 63.35 |
+| 動画つき投稿詳細 | 25.00 | 7.10 | 7.75 | 1.50 | 26.70 | 68.05 |
+| 音声つき投稿詳細 | 25.00 | 7.10 | 7.75 | 7.70 | 20.70 | 68.25 |
+| 検索ページ | 25.00 | 7.10 | 4.50 | 7.80 | 21.00 | 65.40 |
+| DM一覧 | 25.00 | 7.30 | 15.25 | 9.20 | 13.50 | 70.25 |
+| DM詳細 | 25.00 | 4.90 | 9.25 | 7.90 | 5.40 | 52.45 |
+| 利用規約 | 25.00 | 5.70 | 7.50 | 6.60 | 18.90 | 63.70 |
+
+| テスト項目 | INP | TBT | 合計 |
+|---|---|---|---|
+| 認証フロー | 25.00 | 23.75 | 48.75 |
+| DM送信 | 25.00 | 0.00 | 25.00 |
+| 検索 | 25.00 | 25.00 | 50.00 |
+| Crok AI | 24.75 | 0.00 | 24.75 |
+| 投稿 | - | - | 計測できません |
+
 ### 推定効果
 
 | Phase | 対象 | 推定追加点 | 累積推定スコア |
 |---|---|---|---|
-| Phase 1 | フロー修正 3件 | +75〜150 pts | 610〜685 |
-| Phase 2 | TBT改善 3件 | +30〜60 pts | 640〜745 |
-| Phase 3 | LCP改善 2件 | +25〜60 pts | 665〜805 |
-| Phase 4 | API改善 1件 | +10〜20 pts | 675〜825 |
+| Phase 1-4 | 既存改善 (wsh-024〜033) | (一部適用済み) | 694 |
+| Phase 5-1 | 投稿フロー修復 | +50 pts | ~744 |
+| Phase 5-2 | Lazy CrokContainer + SSE batching | +40-65 pts | ~784-809 |
+| Phase 5-3 | DM最適化 + splitChunks | +25-55 pts | ~809-864 |
+| Phase 5-4 | Font preload + Critical CSS | +15-35 pts | ~824-899 |
+
+## Generated Skills (2026-03-21 追加)
+
+| Skill | Location | Covers |
+|-------|----------|--------|
+| wsh-sse-optimization | .claude/skills/wsh-sse-optimization/ | SSE batching, render debouncing |
+| wsh-lazy-modal | .claude/skills/wsh-lazy-modal/ | Lazy loading modal/route containers |
 
 ## Execution Notes
 
-- Run commands in order (Phase 1 → 2 → 3 → 4)
+- Run commands in order (highest impact first)
 - Flow per command: Changes → Build → Score → VRT → Commit → PR
 - Use `cd scoring-tool && pnpm start --applicationUrl http://wsh.localhost:1355` for scoring
 - Use `cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test` for VRT
 - Each successful command produces a PR with scoring results
+
+## 推奨実行順 (2026-03-21 時点)
+
+```
+1. /wsh-039-post-upload-fix      — 投稿フロー修復（+50点、現在0点）
+2. /wsh-035-lazy-crok-newpost    — バンドルサイズ削減（全ページTBT改善）
+3. /wsh-034-crok-sse-batching    — Crok AI TBT改善
+4. /wsh-037-splitchunks-optimize — vendor chunk分割
+5. /wsh-038-dm-flow-optimization — DM送信 TBT改善
+6. /wsh-036-font-preload         — FCP/LCP改善
+7. /wsh-040-critical-css-inline  — FCP/SI改善
+```
