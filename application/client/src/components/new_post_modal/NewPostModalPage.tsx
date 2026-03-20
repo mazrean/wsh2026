@@ -10,7 +10,7 @@ import { convertMovie } from "@web-speed-hackathon-2026/client/src/utils/convert
 const MAX_UPLOAD_BYTES_LIMIT = 10 * 1024 * 1024;
 
 interface SubmitParams {
-  images: Array<{ file: File; alt: string }>;
+  images: Array<{ file: File }>;
   movie: File | undefined;
   sound: File | undefined;
   text: string;
@@ -54,7 +54,7 @@ export const NewPostModalPage = ({ id, hasError, isLoading, onResetError, onSubm
       Promise.all(
         files.map((file) =>
           convertImage(file).then(
-            ({ blob, alt }) => ({ file: new File([blob], "converted.jpg", { type: "image/jpeg" }), alt }),
+            (converted) => ({ file: converted }),
           ),
         ),
       )

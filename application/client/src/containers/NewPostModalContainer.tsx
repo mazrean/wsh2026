@@ -6,7 +6,7 @@ import { NewPostModalPage } from "@web-speed-hackathon-2026/client/src/component
 import { sendFile, sendJSON } from "@web-speed-hackathon-2026/client/src/utils/fetchers";
 
 interface SubmitParams {
-  images: Array<{ file: File; alt: string }>;
+  images: Array<{ file: File }>;
   movie: File | undefined;
   sound: File | undefined;
   text: string;
@@ -15,8 +15,8 @@ interface SubmitParams {
 async function sendNewPost({ images, movie, sound, text }: SubmitParams): Promise<Models.Post> {
   const payload = {
     images: await Promise.all(
-      images.map(async ({ file, alt }) => {
-        const { id } = await sendFile<{ id: string }>("/api/v1/images", file);
+      images.map(async ({ file }) => {
+        const { id, alt } = await sendFile<{ id: string; alt: string }>("/api/v1/images", file);
         return { id, alt };
       }),
     ),

@@ -63,7 +63,7 @@ imageRouter.post("/images", async (req, res) => {
   }
 
   const type = await fileTypeFromBuffer(req.body);
-  if (type === undefined || type.ext !== "jpg") {
+  if (type === undefined || !["jpg", "png", "gif", "webp", "avif", "tif"].includes(type.ext)) {
     throw new httpErrors.BadRequest("Invalid file type");
   }
 
