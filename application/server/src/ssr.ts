@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { Transform } from "node:stream";
@@ -97,9 +98,22 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
 
   const ssrData = await prefetchSSRData(req.url);
 
-  const ssrDataScript = Object.keys(ssrData).length > 0
-    ? `<script>window.__SSR_DATA__=${JSON.stringify(ssrData).replace(/</g, "\\u003c")}</script>`
-    : "";
+  const clientSSRData = { ...ssrData, ...(activeUser ? { __activeUser__: activeUser } : {}) };
+  const ssrDataJson = Object.keys(clientSSRData).length > 0 ? JSON.stringify(clientSSRData).replace(/</g, "\\u003c") : "";
+  const ssrDataScript = ssrDataJson ? `<script>window.__SSR_DATA__=${ssrDataJson}</script>` : "";
+
+  const isAuthenticated = !!req.session.userId;
+
+  // ETag: hash of URL + SSR data (weak, since streaming may vary slightly)
+  const etagSource = `${req.url}:${ssrDataJson}:${isAuthenticated ? req.session.userId : "anon"}`;
+  const etag = `W/"${crypto.createHash("md5").update(etagSource).digest("hex")}"`;
+
+  // Conditional request: return 304 if ETag matches
+  const ifNoneMatch = req.headers["if-none-match"];
+  if (ifNoneMatch === etag) {
+    res.status(304).end();
+    return;
+  }
 
   const timeoutId = setTimeout(() => {
     handle.abort();
@@ -111,6 +125,14 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
     ({ pipe }) => {
       clearTimeout(timeoutId);
       res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("ETag", etag);
+      res.setHeader("Vary", "Cookie");
+
+      if (isAuthenticated) {
+        res.setHeader("Cache-Control", "private, no-cache");
+      } else {
+        res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
+      }
       res.write(
         `<!doctype html><html lang="ja"><head>${headContent}</head><body class="bg-cax-canvas text-cax-text"><div id="app">`,
       );
