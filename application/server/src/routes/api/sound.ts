@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { UPLOAD_PATH } from "@web-speed-hackathon-2026/server/src/paths";
 import { extractMetadataFromSound } from "@web-speed-hackathon-2026/server/src/utils/extract_metadata_from_sound";
+import { computeSoundPeaks } from "@web-speed-hackathon-2026/server/src/utils/compute_sound_peaks";
 
 const ALLOWED_EXTENSIONS = ["mp3", "wav", "ogg", "webm"];
 
@@ -33,6 +34,11 @@ soundRouter.post("/sounds", async (req, res) => {
   const filePath = path.resolve(UPLOAD_PATH, `./sounds/${soundId}.${type.ext}`);
   await fs.mkdir(path.resolve(UPLOAD_PATH, "sounds"), { recursive: true });
   await fs.writeFile(filePath, req.body);
+
+  const peaks = await computeSoundPeaks(req.body);
+  const peaksDir = path.resolve(UPLOAD_PATH, "sounds/peaks");
+  await fs.mkdir(peaksDir, { recursive: true });
+  await fs.writeFile(path.join(peaksDir, `${soundId}.json`), JSON.stringify(peaks));
 
   return res.status(200).type("application/json").send({ artist, id: soundId, title });
 });
