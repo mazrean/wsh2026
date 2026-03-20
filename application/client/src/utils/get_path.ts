@@ -10,6 +10,10 @@ export function getSoundPath(soundId: string): string {
   return `/sounds/${soundId}.mp3`;
 }
 
+export function getSoundPeaksPath(soundId: string): string {
+  return `/sounds/peaks/${soundId}.json`;
+}
+
 export function getProfileImagePath(profileImageId: string): string {
   return `/images/profiles/${profileImageId}.avif`;
 }
