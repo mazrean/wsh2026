@@ -1,14 +1,26 @@
-import { createRoot } from "react-dom/client";
+import { hydrateRoot, createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router";
 
 import { AppContainer } from "@web-speed-hackathon-2026/client/src/containers/AppContainer";
+import { type SSRData, SSRDataProvider } from "@web-speed-hackathon-2026/client/src/context/SSRDataContext";
 import { store } from "@web-speed-hackathon-2026/client/src/store";
 
-createRoot(document.getElementById("app")!).render(
-  <Provider store={store}>
-    <BrowserRouter>
-      <AppContainer />
-    </BrowserRouter>
-  </Provider>,
+const ssrData: SSRData = (window as unknown as { __SSR_DATA__?: SSRData }).__SSR_DATA__ ?? {};
+
+const app = (
+  <SSRDataProvider value={ssrData}>
+    <Provider store={store}>
+      <BrowserRouter>
+        <AppContainer />
+      </BrowserRouter>
+    </Provider>
+  </SSRDataProvider>
 );
+
+const container = document.getElementById("app")!;
+if (container.childNodes.length > 0) {
+  hydrateRoot(container, app);
+} else {
+  createRoot(container).render(app);
+}
