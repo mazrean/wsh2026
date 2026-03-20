@@ -4,12 +4,13 @@ import path from "path";
 import { Router } from "express";
 import { fileTypeFromBuffer } from "file-type";
 import httpErrors from "http-errors";
+import sharp from "sharp";
 import { v4 as uuidv4 } from "uuid";
 
 import { UPLOAD_PATH } from "@web-speed-hackathon-2026/server/src/paths";
 
 // 変換した画像の拡張子
-const EXTENSION = "jpg";
+const EXTENSION = "avif";
 
 /**
  * JPEG EXIF から ImageDescription (tag 270) を抽出する
@@ -62,16 +63,18 @@ imageRouter.post("/images", async (req, res) => {
   }
 
   const type = await fileTypeFromBuffer(req.body);
-  if (type === undefined || type.ext !== EXTENSION) {
+  if (type === undefined || type.ext !== "jpg") {
     throw new httpErrors.BadRequest("Invalid file type");
   }
 
   const imageId = uuidv4();
   const alt = extractImageDescription(req.body);
 
+  const avifBuffer = await sharp(req.body).avif().toBuffer();
+
   const filePath = path.resolve(UPLOAD_PATH, `./images/${imageId}.${EXTENSION}`);
   await fs.mkdir(path.resolve(UPLOAD_PATH, "images"), { recursive: true });
-  await fs.writeFile(filePath, req.body);
+  await fs.writeFile(filePath, avifBuffer);
 
   return res.status(200).type("application/json").send({ id: imageId, alt });
 });
