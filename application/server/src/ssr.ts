@@ -12,6 +12,25 @@ import { prefetchSSRData } from "./ssr-prefetch";
 let headContent = "";
 let scriptTags = "";
 
+function inlineCss(head: string): string {
+  return head.replace(
+    /<link[^>]+href="([^"]+\.css)"[^>]*>/g,
+    (_match, href: string) => {
+      const cssPath = path.join(CLIENT_DIST_PATH, href.replace(/^\//, ""));
+      if (fs.existsSync(cssPath)) {
+        let css = fs.readFileSync(cssPath, "utf-8");
+        // Rewrite relative URLs to absolute based on the CSS file's directory
+        const cssDir = href.substring(0, href.lastIndexOf("/") + 1);
+        css = css.replace(/url\((?!['"]?(?:data:|https?:|\/))(['"]?)([^'")]+)\1\)/g, (_m, quote: string, url: string) => {
+          return `url(${quote}${cssDir}${url}${quote})`;
+        });
+        return `<style>${css}</style>`;
+      }
+      return _match;
+    },
+  );
+}
+
 function loadAssets(): void {
   const indexHtmlPath = path.join(CLIENT_DIST_PATH, "index.html");
   if (!fs.existsSync(indexHtmlPath)) {
@@ -21,7 +40,7 @@ function loadAssets(): void {
   const html = fs.readFileSync(indexHtmlPath, "utf-8");
 
   const headMatch = html.match(/<head>([\s\S]*?)<\/head>/);
-  headContent = headMatch?.[1] ?? "";
+  headContent = inlineCss(headMatch?.[1] ?? "");
 
   const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/);
   if (bodyMatch) {
