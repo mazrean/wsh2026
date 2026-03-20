@@ -10,7 +10,8 @@
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
     "seed:generate": "tsx ./scripts/generateSeeds.ts",
-    "seed:insert": "tsx ./scripts/insertSeeds.ts"
+    "seed:insert": "tsx ./scripts/insertSeeds.ts",
+    "models:pull": "node-llama-cpp pull --dir ./models hf:mradermacher/gemma-2-2b-jpn-it-GGUF:Q4_K_M"
   },
   "dependencies": {
     "@tsconfig/strictest": "2.0.8",
@@ -23,6 +24,7 @@
     "file-type": "21.1.1",
     "http-errors": "2.0.0",
     "music-metadata": "11.10.3",
+    "node-llama-cpp": "3.18.1",
     "sequelize": "6.37.7",
     "serve-static": "2.2.0",
     "sqlite3": "5.1.7",

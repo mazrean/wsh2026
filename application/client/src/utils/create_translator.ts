@@ -11,7 +11,16 @@ interface Params {
 export async function createTranslator(_params: Params): Promise<Translator> {
   return {
     async translate(text: string): Promise<string> {
-      return text;
+      const res = await fetch("/api/v1/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) {
+        throw new Error("Translation failed");
+      }
+      const data = (await res.json()) as { result: string };
+      return data.result;
     },
     [Symbol.dispose](): void {},
   };
