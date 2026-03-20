@@ -1,27 +1,25 @@
-import { useRef } from "react";
+import { useMemo } from "react";
 
 interface Props {
   peaksData: { max: number; peaks: number[] };
 }
 
 export const SoundWaveSVG = ({ peaksData: { max, peaks } }: Props) => {
-  const uniqueIdRef = useRef(Math.random().toString(16));
+  const pathD = useMemo(() => {
+    const commands: string[] = [];
+    for (let i = 0; i < peaks.length; i++) {
+      const ratio = peaks[i]! / max;
+      const x = i;
+      const y = 1 - ratio;
+      const h = ratio;
+      commands.push(`M${x},${y}v${h}h1v${-h}Z`);
+    }
+    return commands.join("");
+  }, [max, peaks]);
 
   return (
     <svg className="h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 1">
-      {peaks.map((peak, idx) => {
-        const ratio = peak / max;
-        return (
-          <rect
-            key={`${uniqueIdRef.current}#${idx}`}
-            fill="var(--color-cax-accent)"
-            height={ratio}
-            width="1"
-            x={idx}
-            y={1 - ratio}
-          />
-        );
-      })}
+      <path d={pathD} fill="var(--color-cax-accent)" />
     </svg>
   );
 };
