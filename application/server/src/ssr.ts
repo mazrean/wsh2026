@@ -97,8 +97,9 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
 
   const ssrData = await prefetchSSRData(req.url);
 
-  const ssrDataScript = Object.keys(ssrData).length > 0
-    ? `<script>window.__SSR_DATA__=${JSON.stringify(ssrData).replace(/</g, "\\u003c")}</script>`
+  const clientSSRData = { ...ssrData, ...(activeUser ? { __activeUser__: activeUser } : {}) };
+  const ssrDataScript = Object.keys(clientSSRData).length > 0
+    ? `<script>window.__SSR_DATA__=${JSON.stringify(clientSSRData).replace(/</g, "\\u003c")}</script>`
     : "";
 
   const timeoutId = setTimeout(() => {
