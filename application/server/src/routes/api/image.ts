@@ -11,6 +11,46 @@ import { UPLOAD_PATH } from "@web-speed-hackathon-2026/server/src/paths";
 // 変換した画像の拡張子
 const EXTENSION = "jpg";
 
+/**
+ * JPEG EXIF から ImageDescription (tag 270) を抽出する
+ */
+function extractImageDescription(buf: Buffer): string {
+  let i = 0;
+  while (i < Math.min(buf.length, 10000)) {
+    if (buf[i] !== 0xff) {
+      i++;
+      continue;
+    }
+    const marker = buf[i + 1]!;
+    if (marker === 0xd8) {
+      i += 2;
+      continue;
+    }
+    if (marker === 0xd9 || marker === 0xda) break;
+    const segLen = buf.readUInt16BE(i + 2);
+    if (marker === 0xe1 && buf.subarray(i + 4, i + 10).toString("ascii") === "Exif\0\0") {
+      const tiffStart = i + 10;
+      const le = buf[tiffStart] === 0x49; // 'I'
+      const readU16 = le ? (o: number) => buf.readUInt16LE(o) : (o: number) => buf.readUInt16BE(o);
+      const readU32 = le ? (o: number) => buf.readUInt32LE(o) : (o: number) => buf.readUInt32BE(o);
+      const ifdOffset = readU32(tiffStart + 4);
+      const numEntries = readU16(tiffStart + ifdOffset);
+      for (let j = 0; j < numEntries; j++) {
+        const entry = tiffStart + ifdOffset + 2 + j * 12;
+        if (readU16(entry) === 270) {
+          const count = readU32(entry + 4);
+          const valOffset = count <= 4 ? entry + 8 : tiffStart + readU32(entry + 8);
+          const raw = buf.subarray(valOffset, valOffset + count);
+          const end = raw.indexOf(0);
+          return (end >= 0 ? raw.subarray(0, end) : raw).toString("utf-8");
+        }
+      }
+    }
+    i += 2 + segLen;
+  }
+  return "";
+}
+
 export const imageRouter = Router();
 
 imageRouter.post("/images", async (req, res) => {
@@ -27,10 +67,11 @@ imageRouter.post("/images", async (req, res) => {
   }
 
   const imageId = uuidv4();
+  const alt = extractImageDescription(req.body);
 
   const filePath = path.resolve(UPLOAD_PATH, `./images/${imageId}.${EXTENSION}`);
   await fs.mkdir(path.resolve(UPLOAD_PATH, "images"), { recursive: true });
   await fs.writeFile(filePath, req.body);
 
-  return res.status(200).type("application/json").send({ id: imageId });
+  return res.status(200).type("application/json").send({ id: imageId, alt });
 });
