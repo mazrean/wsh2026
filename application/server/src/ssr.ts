@@ -6,6 +6,7 @@ import type { Request, Response } from "express";
 
 import { User } from "@web-speed-hackathon-2026/server/src/models";
 import { CLIENT_DIST_PATH } from "./paths";
+import { prefetchSSRData } from "./ssr-prefetch";
 
 let headContent = "";
 let scriptTags = "";
@@ -19,11 +20,11 @@ function loadAssets(): void {
   const html = fs.readFileSync(indexHtmlPath, "utf-8");
 
   const headMatch = html.match(/<head>([\s\S]*?)<\/head>/);
-  headContent = headMatch ? headMatch[1] : "";
+  headContent = headMatch?.[1] ?? "";
 
   const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/);
   if (bodyMatch) {
-    const bodyContent = bodyMatch[1];
+    const bodyContent = bodyMatch[1] ?? "";
     const scripts = bodyContent.match(/<script[\s\S]*?<\/script>/g);
     scriptTags = scripts ? scripts.join("") : "";
   }
@@ -31,8 +32,11 @@ function loadAssets(): void {
 
 loadAssets();
 
+type SSRData = Record<string, unknown>;
+
 type RenderAppFn = (
   url: string,
+  ssrData: SSRData,
   onShellReady: (result: { pipe: (dest: NodeJS.WritableStream) => void; abort: () => void }) => void,
   onShellError: (error: unknown) => void,
   onError: (error: unknown) => void,
@@ -91,12 +95,19 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
     }
   }
 
+  const ssrData = await prefetchSSRData(req.url);
+
+  const ssrDataScript = Object.keys(ssrData).length > 0
+    ? `<script>window.__SSR_DATA__=${JSON.stringify(ssrData).replace(/</g, "\\u003c")}</script>`
+    : "";
+
   const timeoutId = setTimeout(() => {
     handle.abort();
   }, 5000);
 
   const handle = renderAppFn(
     req.url,
+    ssrData,
     ({ pipe }) => {
       clearTimeout(timeoutId);
       res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -109,7 +120,7 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
           callback(null, chunk);
         },
         flush(callback) {
-          this.push(`</div>${scriptTags}</body></html>`);
+          this.push(`</div>${ssrDataScript}${scriptTags}</body></html>`);
           callback();
         },
       });

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useSSRData } from "@web-speed-hackathon-2026/client/src/context/SSRDataContext";
+
 const LIMIT = 10;
 
 interface ReturnValues<T> {
@@ -13,12 +15,16 @@ export function useInfiniteFetch<T>(
   apiPath: string,
   fetcher: (apiPath: string) => Promise<T[]>,
 ): ReturnValues<T> {
-  const internalRef = useRef({ isLoading: false, offset: 0 });
+  const separator = apiPath.includes('?') ? '&' : '?';
+  const ssrKey = `${apiPath}${separator}limit=${LIMIT}&offset=0`;
+  const ssrData = useSSRData<T[]>(ssrKey);
+
+  const internalRef = useRef({ isLoading: false, offset: ssrData ? LIMIT : 0 });
 
   const [result, setResult] = useState<Omit<ReturnValues<T>, "fetchMore">>({
-    data: [],
+    data: ssrData ?? [],
     error: null,
-    isLoading: true,
+    isLoading: !ssrData,
   });
 
   const fetchMore = useCallback(() => {
@@ -36,8 +42,8 @@ export function useInfiniteFetch<T>(
       offset,
     };
 
-    const separator = apiPath.includes('?') ? '&' : '?';
-    const url = `${apiPath}${separator}limit=${LIMIT}&offset=${offset}`;
+    const sep = apiPath.includes('?') ? '&' : '?';
+    const url = `${apiPath}${sep}limit=${LIMIT}&offset=${offset}`;
     void fetcher(url).then(
       (allData) => {
         setResult((cur) => ({
@@ -64,7 +70,12 @@ export function useInfiniteFetch<T>(
     );
   }, [apiPath, fetcher]);
 
+  const ssrDataConsumed = useRef(!!ssrData);
   useEffect(() => {
+    if (ssrDataConsumed.current) {
+      ssrDataConsumed.current = false;
+      return;
+    }
     setResult(() => ({
       data: [],
       error: null,
