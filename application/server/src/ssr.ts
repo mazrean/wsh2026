@@ -98,7 +98,8 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
 
   const ssrData = await prefetchSSRData(req.url);
 
-  const ssrDataJson = Object.keys(ssrData).length > 0 ? JSON.stringify(ssrData).replace(/</g, "\\u003c") : "";
+  const clientSSRData = { ...ssrData, ...(activeUser ? { __activeUser__: activeUser } : {}) };
+  const ssrDataJson = Object.keys(clientSSRData).length > 0 ? JSON.stringify(clientSSRData).replace(/</g, "\\u003c") : "";
   const ssrDataScript = ssrDataJson ? `<script>window.__SSR_DATA__=${ssrDataJson}</script>` : "";
 
   const isAuthenticated = !!req.session.userId;

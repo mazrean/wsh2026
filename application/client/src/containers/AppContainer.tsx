@@ -7,12 +7,12 @@ import { AuthModalContainer } from "@web-speed-hackathon-2026/client/src/contain
 import { NewPostModalContainer } from "@web-speed-hackathon-2026/client/src/containers/NewPostModalContainer";
 import { fetchJSON, sendJSON } from "@web-speed-hackathon-2026/client/src/utils/fetchers";
 
-const TimelineContainer = React.lazy(() => import("./TimelineContainer").then((m) => ({ default: m.TimelineContainer })));
-const PostContainer = React.lazy(() => import("./PostContainer").then((m) => ({ default: m.PostContainer })));
+import { TimelineContainer } from "./TimelineContainer";
+import { PostContainer } from "./PostContainer";
+import { UserProfileContainer } from "./UserProfileContainer";
 const DirectMessageListContainer = React.lazy(() => import("./DirectMessageListContainer").then((m) => ({ default: m.DirectMessageListContainer })));
 const DirectMessageContainer = React.lazy(() => import("./DirectMessageContainer").then((m) => ({ default: m.DirectMessageContainer })));
 const SearchContainer = React.lazy(() => import("./SearchContainer").then((m) => ({ default: m.SearchContainer })));
-const UserProfileContainer = React.lazy(() => import("./UserProfileContainer").then((m) => ({ default: m.UserProfileContainer })));
 const TermContainer = React.lazy(() => import("./TermContainer").then((m) => ({ default: m.TermContainer })));
 import { CrokContainer } from "./CrokContainer";
 const NotFoundContainer = React.lazy(() => import("./NotFoundContainer").then((m) => ({ default: m.NotFoundContainer })));
