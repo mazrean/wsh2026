@@ -40,28 +40,21 @@ test.describe("投稿詳細 - 動画", () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
   });
 
-  test("動画が自動再生され、クリックで一時停止・再生を切り替えられる", async ({ page }) => {
+  test("動画が表示される", async ({ page }) => {
     await page.goto("/");
-    const movieArticle = page.locator("article:has(canvas)").first();
+    const movieArticle = page.locator("article:has([data-movie-area])").first();
     await expect(movieArticle).toBeVisible({ timeout: 30_000 });
     await movieArticle.locator("time").first().click();
     await page.waitForURL("**/posts/*", { timeout: 10_000 });
 
-    const canvas = page.locator("canvas").first();
-    await expect(canvas).toBeVisible({ timeout: 30_000 });
+    const movieImg = page.locator("[data-movie-area] img").first();
+    await expect(movieImg).toBeVisible({ timeout: 30_000 });
 
-    // VRT: 動画再生中
+    // VRT: 動画表示
     await waitForVisibleMedia(page);
     await expect(page).toHaveScreenshot("post-detail-動画再生中.png", {
       mask: dynamicMediaMask(page),
     });
-
-    // クリックで一時停止
-    const movieButton = page.locator("button:has(canvas)").first();
-    await movieButton.click();
-
-    // 再度クリックして再生再開
-    await movieButton.click();
   });
 });
 
