@@ -223,3 +223,12 @@ $RECYCLE.BIN/
 application/upload/**
 !application/upload/**/
 !application/upload/**/.gitkeep
+
+# Worktrees and playwright-cli artifacts
+.worktrees/
+.playwright-cli/
+application/.playwright-cli/
+
+# Screenshots (root level)
+/page-state.png
+/application/page-fixed.png
