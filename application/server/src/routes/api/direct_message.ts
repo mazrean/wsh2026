@@ -1,6 +1,6 @@
 import { Router } from "express";
 import httpErrors from "http-errors";
-import { col, where, Op } from "sequelize";
+import { Op } from "sequelize";
 
 import { eventhub } from "@web-speed-hackathon-2026/server/src/eventhub";
 import {
@@ -16,20 +16,52 @@ directMessageRouter.get("/dm", async (req, res) => {
     throw new httpErrors.Unauthorized();
   }
 
-  const conversations = await DirectMessageConversation.findAll({
+  const conversations = await DirectMessageConversation.unscoped().findAll({
     where: {
-      [Op.and]: [
-        { [Op.or]: [{ initiatorId: req.session.userId }, { memberId: req.session.userId }] },
-        where(col("messages.id"), { [Op.not]: null }),
-      ],
+      [Op.or]: [{ initiatorId: req.session.userId }, { memberId: req.session.userId }],
     },
-    order: [[col("messages.createdAt"), "DESC"]],
+    include: [
+      { association: "initiator", include: [{ association: "profileImage" }] },
+      { association: "member", include: [{ association: "profileImage" }] },
+    ],
   });
 
-  const sorted = conversations.map((c) => ({
-    ...c.toJSON(),
-    messages: c.messages?.reverse(),
-  }));
+  const results = await Promise.all(
+    conversations.map(async (conv) => {
+      const peerId = conv.initiatorId !== req.session.userId ? conv.initiatorId : conv.memberId;
+
+      const lastMessage = await DirectMessage.unscoped().findOne({
+        where: { conversationId: conv.id },
+        include: [
+          {
+            association: "sender",
+            include: [{ association: "profileImage" }],
+          },
+        ],
+        order: [["createdAt", "DESC"]],
+      });
+
+      if (lastMessage == null) return null;
+
+      const unreadCount = await DirectMessage.unscoped().count({
+        where: {
+          conversationId: conv.id,
+          senderId: peerId,
+          isRead: false,
+        },
+      });
+
+      return {
+        ...conv.toJSON(),
+        messages: [lastMessage.toJSON()],
+        hasUnread: unreadCount > 0,
+      };
+    }),
+  );
+
+  const sorted = results
+    .filter((r): r is NonNullable<typeof r> => r != null)
+    .sort((a, b) => new Date(b.messages[0]!.createdAt).getTime() - new Date(a.messages[0]!.createdAt).getTime());
 
   return res.status(200).type("application/json").send(sorted);
 });
@@ -100,17 +132,42 @@ directMessageRouter.get("/dm/:conversationId", async (req, res) => {
     throw new httpErrors.Unauthorized();
   }
 
-  const conversation = await DirectMessageConversation.findOne({
+  const limit = Math.min(Number(req.query["limit"]) || 50, 200);
+  const offset = Number(req.query["offset"]) || 0;
+
+  const conversation = await DirectMessageConversation.unscoped().findOne({
     where: {
       id: req.params.conversationId,
       [Op.or]: [{ initiatorId: req.session.userId }, { memberId: req.session.userId }],
     },
+    include: [
+      { association: "initiator", include: [{ association: "profileImage" }] },
+      { association: "member", include: [{ association: "profileImage" }] },
+    ],
   });
   if (conversation === null) {
     throw new httpErrors.NotFound();
   }
 
-  return res.status(200).type("application/json").send(conversation);
+  const messages = await DirectMessage.unscoped().findAll({
+    where: { conversationId: conversation.id },
+    include: [
+      {
+        association: "sender",
+        include: [{ association: "profileImage" }],
+      },
+    ],
+    order: [["createdAt", "DESC"]],
+    limit,
+    offset,
+  });
+
+  const result = {
+    ...conversation.toJSON(),
+    messages: messages.reverse().map((m) => m.toJSON()),
+  };
+
+  return res.status(200).type("application/json").send(result);
 });
 
 directMessageRouter.ws("/dm/:conversationId", async (req, _res) => {
