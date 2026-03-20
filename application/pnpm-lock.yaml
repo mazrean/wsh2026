@@ -76,12 +76,9 @@ importers:
       kuromoji:
         specifier: 0.1.2
         version: 0.1.2
-      lodash:
-        specifier: 4.17.21
-        version: 4.17.21
-      moment:
-        specifier: 2.30.1
-        version: 2.30.1
+      langs:
+        specifier: 2.0.0
+        version: 2.0.0
       negaposi-analyzer-ja:
         specifier: 1.0.1
         version: 1.0.1
@@ -3134,6 +3131,9 @@ packages:
 
   kuromojin@1.5.1:
     resolution: {integrity: sha512-tzt3UUqWqzwHMsahchyrcs9kgbn6OM7xP4QRCd0w5vqE0lA/cjCH0OxjLaekz5cnxGmcy8RfN7La3xOxZOvJ1w==}
+
+  langs@2.0.0:
+    resolution: {integrity: sha512-v4pxOBEQVN1WBTfB1crhTtxzNLZU9HPWgadlwzWKISJtt6Ku/CnpBrwVy+jFv8StjxsPfwPFzO0CMwdZLJ0/BA==}
 
   launch-editor@2.11.1:
     resolution: {integrity: sha512-SEET7oNfgSaB6Ym0jufAdCeo3meJVeCaaDyzRygy0xsp2BFKCprcfHljTq4QkzTLUxEKkFK6OK4811YM2oSrRg==}
@@ -7778,6 +7778,8 @@ snapshots:
   kuromojin@1.5.1:
     dependencies:
       kuromoji: 0.1.1
+
+  langs@2.0.0: {}
 
   launch-editor@2.11.1:
     dependencies:
