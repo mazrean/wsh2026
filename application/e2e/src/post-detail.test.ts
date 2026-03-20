@@ -47,8 +47,8 @@ test.describe("投稿詳細 - 動画", () => {
     await movieArticle.locator("time").first().click();
     await page.waitForURL("**/posts/*", { timeout: 10_000 });
 
-    const movieImg = page.locator("[data-movie-area] img").first();
-    await expect(movieImg).toBeVisible({ timeout: 30_000 });
+    const movieVideo = page.locator("[data-movie-area] video").first();
+    await expect(movieVideo).toBeVisible({ timeout: 30_000 });
 
     // VRT: 動画表示
     await waitForVisibleMedia(page);
