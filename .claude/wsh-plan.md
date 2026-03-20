@@ -1,80 +1,98 @@
 # WSH Improvement Plan
 
-Generated: 2026-03-20 (Updated with real measurements)
+Generated: 2026-03-20 (Updated with latest scoring results)
 
-## Scoring Baseline (via scoring-tool @ https://wsh2026.mazrean.com)
+## Scoring Baseline (GitHub Actions 公式計測)
 
 ### 通常テスト
 
 | テスト項目 | CLS (25点) | FCP (10点) | LCP (25点) | SI (10点) | TBT (30点) | 合計 (100点) |
 |---|---|---|---|---|---|---|
-| ホームを開く | 21.00 | 7.00 | 0.00 | 0.00 | 0.00 | 28.00 |
-| 投稿詳細ページを開く | 25.00 | 6.90 | 0.00 | 5.70 | 0.60 | 38.20 |
-| 写真つき投稿詳細ページを開く | 24.75 | 6.60 | 0.00 | 0.00 | 0.00 | 31.35 |
-| 動画つき投稿詳細ページを開く | 23.50 | 5.80 | 0.00 | 0.40 | 3.90 | 33.60 |
-| 音声つき投稿詳細ページを開く | 25.00 | 6.60 | 2.00 | 4.20 | 0.30 | 38.10 |
-| 検索ページを開く | 25.00 | 6.20 | 0.00 | 5.00 | 0.90 | 37.10 |
-| DM一覧ページを開く | 25.00 | 4.30 | 8.25 | 7.50 | 30.00 | 75.05 |
-| (残りのページ) | TBD | TBD | TBD | TBD | TBD | TBD |
+| ホームを開く | 25.00 | 7.40 | 1.25 | 0.60 | 0.00 | 34.25 |
+| 投稿詳細ページを開く | 25.00 | 9.00 | 2.50 | 9.00 | 26.70 | 72.20 |
+| 写真つき投稿詳細ページを開く | 25.00 | 9.00 | 1.75 | 7.20 | 27.60 | 70.55 |
+| 動画つき投稿詳細ページを開く | 25.00 | 8.90 | 3.25 | 1.30 | 13.50 | 51.95 |
+| 音声つき投稿詳細ページを開く | 25.00 | 9.00 | 2.25 | 7.90 | 0.60 | 44.75 |
+| 検索ページを開く | 25.00 | 9.00 | 0.00 | 9.10 | 5.70 | 48.80 |
+| DM一覧ページを開く | 25.00 | 9.00 | 10.50 | 9.40 | 16.50 | 70.40 |
+| DM詳細ページを開く | 25.00 | 7.10 | 5.75 | 3.60 | 0.00 | 41.45 |
+| 利用規約ページを開く | 25.00 | 9.00 | 3.50 | 9.60 | 6.90 | 54.00 |
 
-部分合計 (7ページ): **291.40** / 700
+通常テスト合計: **488.35** / 900
 
-### Network Analysis (Playwright実測)
+### ユーザーフローテスト
 
-Homepage 1回の表示: **124.8MB** ダウンロード
-- 画像 (GIF+JPG): **101MB** (GIF 5本=74MB, JPG 8枚=27MB)
-- fetch (MP3+API): **16MB** (MP3 4本=16MB, API 148KB compressed)
-- フォント (WOFF2): **7.3MB** (3.7MB × 2)
-- JS/CSS: **0.14MB** (gzip圧縮済み — code splitting OK)
+| テスト項目 | INP (25点) | TBT (25点) | 合計 (50点) |
+|---|---|---|---|
+| ユーザー登録→サインアウト→サインイン | - | - | 計測できません |
+| DM送信 | 21.50 | 0.00 | 21.50 |
+| 検索→結果表示 | - | - | 計測できません |
+| Crok AIチャット | 25.00 | 0.00 | 25.00 |
+| 投稿 | - | - | 計測できません |
 
-API `/api/v1/posts` (limit なし): **3000件**, 2.5MB decoded → 148KB compressed
-API `/api/v1/posts?limit=30`: 30件, 25KB decoded → 6.7KB compressed
-→ クライアントはlimit/offsetを渡さず、毎回全3000件を取得してslice
+ユーザーフロー合計: **46.50** / 250
 
-## Root Cause Analysis
+## **総合: 534.85 / 1150 (暫定 3位)**
 
-### LCP 全ページ 0点の原因
-- `AspectRatioBox.tsx:22` — `setTimeout(() => calcStyle(), 500)` で子要素のレンダリングを500ms遅延。`clientHeight !== 0` まで非表示
-- 巨大メディア — GIF 10-26MB、JPG 1-7MB が表示完了まで大幅に遅延
-- `/api/v1/posts` が3000件返却 → 2.5MB JSONパースがメインスレッドブロック
+### メトリクス別分析
 
-### TBT ほぼ全ページ 0点の原因
-- `InfiniteScroll.tsx:17` — `Array.from(Array(2**18))` を scroll/wheel/touchmove/resize **毎イベント** で生成 (262,144回の同一計算)
-- `InfiniteScroll.tsx:36-39` — passive: false で全スクロールイベントをブロック
-- `useInfiniteFetch.ts:39` — 毎回全3000件をfetch → 2.5MB JSONパース
+| メトリクス | 満点 | 獲得 | 獲得率 | 判定 |
+|---|---|---|---|---|
+| CLS | 225 | 225.00 | 100% | ✅ 完璧 |
+| FCP | 90 | 73.40 | 82% | ✅ 良好 |
+| LCP | 225 | 30.75 | 14% | ❌ 最大の弱点 |
+| SI | 90 | 57.70 | 64% | ⚠️ 改善余地 |
+| TBT (通常) | 270 | 97.50 | 36% | ❌ 大きな弱点 |
+| INP (フロー) | 50 | 46.50 | 93% | ✅ 良好 |
+| TBT (フロー) | 50 | 0.00 | 0% | ❌ 致命的 |
 
-### SI 0点の原因
-- `AppContainer.tsx:47-55` — `/api/v1/me` 完了まで全画面を「読込中」で空白表示
-- 上記LCP/TBT要因の複合
+### 失敗原因
 
-### DM一覧が75点と高い理由
-- DM一覧はInfiniteScrollを使わない → 2^18配列問題なし
-- メディア表示なし → AspectRatioBox遅延なし
-- TBT 30点満点 → JSブロッキングが少ない
+| テスト | エラー | 根本原因 |
+|---|---|---|
+| 認証フロー | サインインに失敗しました | dialog toggle で form 再マウント競合 |
+| 検索フロー | 検索クエリの入力に失敗しました | ReDoS regex (parseSearchQuery) |
+| 投稿フロー | 画像投稿の完了を確認できませんでした | TIFF alt テキスト抽出なし + MKV→GIF 変換なし |
 
 ## Improvements (Priority Order)
 
-| # | Command | Category | Est. Impact | Risk | Effort | Affects |
-|---|---------|----------|-------------|------|--------|---------|
-| 1 | /wsh-014-fix-infinite-scroll | Runtime | +100-200 pts | Low | Small | TBT, SI |
-| 2 | /wsh-015-fix-api-pagination | Network | +50-100 pts | Low | Small | LCP, SI, TBT |
-| 3 | /wsh-016-fix-aspect-ratio-box | Runtime | +50-100 pts | Medium | Small | LCP, SI, CLS |
-| 4 | /wsh-017-fix-node-env | Bundle | +20-50 pts | Low | Small | TBT |
-| 5 | /wsh-018-fix-dm-polling | Runtime | +10-30 pts | Low | Small | TBT, INP |
-| 6 | /wsh-019-gif-to-video | Image | +50-100 pts | Medium | Medium | LCP, SI |
-| 7 | /wsh-020-image-optimization | Image | +30-60 pts | Medium | Medium | LCP, SI |
-| 8 | /wsh-021-font-subsetting | Font | +20-40 pts | Medium | Medium | FCP, LCP |
-| 9 | /wsh-022-lazy-sound-loading | Network | +20-40 pts | Low | Small | LCP, SI |
-| 10 | /wsh-023-remove-unused-deps | Bundle | +10-20 pts | Low | Small | TBT |
-| 11 | /wsh-024-fix-redos-regex | Runtime | +10-30 pts | Low | Small | TBT, INP |
-| 12 | /wsh-025-optimize-syntax-highlighter | Bundle | +10-20 pts | Low | Medium | TBT |
-| 13 | /wsh-026-fix-has-content-below | Runtime | +5-15 pts | Low | Small | TBT, INP |
-| 14 | /wsh-027-non-blocking-auth | Runtime | +10-30 pts | Medium | Small | FCP, SI |
-| 15 | /wsh-028-optimize-sound-wave | Runtime | +5-10 pts | Low | Small | TBT |
+### 適用済み (wsh-001 〜 wsh-023)
+
+wsh-001 (production mode), wsh-002 (server tuning), wsh-003 (jQuery removal),
+wsh-004 (React mount timing), wsh-005 (Tailwind static), wsh-006 (FFmpeg removal),
+wsh-007 (ImageMagick removal), wsh-008 (WebLLM removal), wsh-009 (font optimization),
+wsh-010 (code splitting), wsh-011 (Crok delay), wsh-012 (CoveredImage simplify),
+wsh-013 (moment/lodash removal), wsh-014 (InfiniteScroll trap), wsh-015 (API pagination),
+wsh-016 (AspectRatioBox), wsh-017 (NODE_ENV), wsh-018 (DM polling),
+wsh-019 (GIF→MP4), wsh-020 (image optimization), wsh-021 (font subsetting),
+wsh-022 (lazy sound loading), wsh-023 (unused deps)
+
+### 未適用 (推奨実行順)
+
+| Phase | # | Command | Category | Est. Impact | Risk | Affects |
+|---|---|---------|----------|-------------|------|---------|
+| **1: フロー修正** | 1 | /wsh-024-fix-redos-regex | Runtime | +25-50 pts | Low | 検索フロー + TBT |
+| | 2 | /wsh-029-fix-auth-dialog-reset | Runtime | +25-50 pts | Low | 認証フロー |
+| | 3 | /wsh-030-fix-post-upload | Runtime | +25-50 pts | Medium | 投稿フロー |
+| **2: TBT改善** | 4 | /wsh-026-fix-has-content-below | Runtime | +10-20 pts | Low | DM詳細,Crok TBT |
+| | 5 | /wsh-025-optimize-syntax-highlighter | Bundle | +10-20 pts | Low | Crok TBT |
+| | 6 | /wsh-032-intersection-observer-scroll | Runtime | +10-20 pts | Low | ホーム,検索 TBT |
+| **3: LCP改善** | 7 | /wsh-031-fontawesome-subset | Network | +15-30 pts | Medium | 全ページ LCP/FCP |
+| | 8 | /wsh-027-non-blocking-auth | Runtime | +10-30 pts | Medium | 全ページ FCP/SI |
+| **4: API改善** | 9 | /wsh-033-optimize-sequelize-scope | Server | +10-20 pts | Low | 検索 LCP/SI |
+
+### 推定効果
+
+| Phase | 対象 | 推定追加点 | 累積推定スコア |
+|---|---|---|---|
+| Phase 1 | フロー修正 3件 | +75〜150 pts | 610〜685 |
+| Phase 2 | TBT改善 3件 | +30〜60 pts | 640〜745 |
+| Phase 3 | LCP改善 2件 | +25〜60 pts | 665〜805 |
+| Phase 4 | API改善 1件 | +10〜20 pts | 675〜825 |
 
 ## Execution Notes
 
-- Run commands in order (highest impact first)
+- Run commands in order (Phase 1 → 2 → 3 → 4)
 - Flow per command: Changes → Build → Score → VRT → Commit → PR
 - Use `cd scoring-tool && pnpm start --applicationUrl http://wsh.localhost:1355` for scoring
 - Use `cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test` for VRT
