@@ -2,10 +2,11 @@
   "name": "@web-speed-hackathon-2026/client",
   "version": "0.0.1",
   "private": true,
+  "type": "module",
   "license": "MPL-2.0",
   "author": "CyberAgent, Inc.",
   "scripts": {
-    "build": "NODE_ENV=production webpack",
+    "build": "NODE_ENV=production webpack && node build-ssr.mjs",
     "typecheck": "tsc"
   },
   "dependencies": {
@@ -60,6 +61,7 @@
     "typescript": "5.9.3",
     "webpack": "5.102.1",
     "webpack-cli": "6.0.1",
+    "esbuild": "0.25.11",
     "webpack-dev-server": "5.2.2"
   },
   "engines": {

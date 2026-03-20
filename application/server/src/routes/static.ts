@@ -1,4 +1,3 @@
-import history from "connect-history-api-fallback";
 import { Router } from "express";
 import serveStatic from "serve-static";
 
@@ -7,11 +6,9 @@ import {
   PUBLIC_PATH,
   UPLOAD_PATH,
 } from "@web-speed-hackathon-2026/server/src/paths";
+import { renderApp } from "@web-speed-hackathon-2026/server/src/ssr";
 
 export const staticRouter = Router();
-
-// SPA 対応のため、ファイルが存在しないときに index.html を返す
-staticRouter.use(history());
 
 staticRouter.use(
   serveStatic(UPLOAD_PATH, {
@@ -34,5 +31,20 @@ staticRouter.use(
     etag: true,
     lastModified: true,
     maxAge: "1y",
+    index: false,
   }),
 );
+
+// SSR: ファイルが見つからないリクエストはReact SSRで処理
+staticRouter.use((req, res, next) => {
+  // API リクエストや静的ファイルはスキップ
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return next();
+  }
+  const accept = req.headers.accept || "";
+  if (!accept.includes("text/html")) {
+    return next();
+  }
+
+  renderApp(req, res).catch(next);
+});

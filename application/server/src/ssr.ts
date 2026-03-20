@@ -1,0 +1,114 @@
+import fs from "node:fs";
+import path from "node:path";
+import { Transform } from "node:stream";
+
+import type { Request, Response } from "express";
+
+import { CLIENT_DIST_PATH } from "./paths";
+
+let headContent = "";
+let scriptTags = "";
+
+function loadAssets(): void {
+  const indexHtmlPath = path.join(CLIENT_DIST_PATH, "index.html");
+  if (!fs.existsSync(indexHtmlPath)) {
+    return;
+  }
+
+  const html = fs.readFileSync(indexHtmlPath, "utf-8");
+
+  const headMatch = html.match(/<head>([\s\S]*?)<\/head>/);
+  headContent = headMatch ? headMatch[1] : "";
+
+  const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/);
+  if (bodyMatch) {
+    const bodyContent = bodyMatch[1];
+    const scripts = bodyContent.match(/<script[\s\S]*?<\/script>/g);
+    scriptTags = scripts ? scripts.join("") : "";
+  }
+}
+
+loadAssets();
+
+type RenderAppFn = (
+  url: string,
+  onShellReady: (result: { pipe: (dest: NodeJS.WritableStream) => void; abort: () => void }) => void,
+  onShellError: (error: unknown) => void,
+  onError: (error: unknown) => void,
+) => { abort: () => void };
+
+let renderAppFn: RenderAppFn | null = null;
+
+async function loadSSRBundle() {
+  try {
+    const ssrBundlePath = path.join(CLIENT_DIST_PATH, "ssr", "entry-ssr.mjs");
+    if (!fs.existsSync(ssrBundlePath)) {
+      return;
+    }
+    const ssrModule = await import(ssrBundlePath);
+    renderAppFn = ssrModule.renderApp;
+    console.log("SSR: bundle loaded");
+  } catch (e) {
+    console.error("SSR: failed to load bundle:", e);
+  }
+}
+
+const ssrReady = loadSSRBundle();
+
+function sendFallback(res: Response): void {
+  const fallbackPath = path.join(CLIENT_DIST_PATH, "index.html");
+  if (fs.existsSync(fallbackPath)) {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    fs.createReadStream(fallbackPath).pipe(res);
+  } else {
+    res.status(500).send("SSR assets not found");
+  }
+}
+
+export async function renderApp(req: Request, res: Response): Promise<void> {
+  await ssrReady;
+
+  if (!headContent) {
+    loadAssets();
+  }
+
+  if (!headContent || !renderAppFn) {
+    sendFallback(res);
+    return;
+  }
+
+  const timeoutId = setTimeout(() => {
+    handle.abort();
+  }, 5000);
+
+  const handle = renderAppFn(
+    req.url,
+    ({ pipe }) => {
+      clearTimeout(timeoutId);
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.write(
+        `<!doctype html><html lang="ja"><head>${headContent}</head><body class="bg-cax-canvas text-cax-text"><div id="app">`,
+      );
+
+      const transform = new Transform({
+        transform(chunk, _encoding, callback) {
+          callback(null, chunk);
+        },
+        flush(callback) {
+          this.push(`</div>${scriptTags}</body></html>`);
+          callback();
+        },
+      });
+
+      pipe(transform);
+      transform.pipe(res);
+    },
+    () => {
+      clearTimeout(timeoutId);
+      sendFallback(res);
+    },
+    (error) => {
+      console.error("SSR render error:", error);
+    },
+  );
+}
