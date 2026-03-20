@@ -14,17 +14,21 @@ const DirectMessageContainer = React.lazy(() => import("./DirectMessageContainer
 const SearchContainer = React.lazy(() => import("./SearchContainer").then((m) => ({ default: m.SearchContainer })));
 const UserProfileContainer = React.lazy(() => import("./UserProfileContainer").then((m) => ({ default: m.UserProfileContainer })));
 const TermContainer = React.lazy(() => import("./TermContainer").then((m) => ({ default: m.TermContainer })));
-const CrokContainer = React.lazy(() => import("./CrokContainer").then((m) => ({ default: m.CrokContainer })));
+import { CrokContainer } from "./CrokContainer";
 const NotFoundContainer = React.lazy(() => import("./NotFoundContainer").then((m) => ({ default: m.NotFoundContainer })));
 
-export const AppContainer = () => {
+type AppContainerProps = {
+  initialActiveUser?: Models.User | null;
+};
+
+export const AppContainer = ({ initialActiveUser }: AppContainerProps = {}) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  const [activeUser, setActiveUser] = useState<Models.User | null>(null);
+  const [activeUser, setActiveUser] = useState<Models.User | null>(initialActiveUser ?? null);
   useEffect(() => {
     void fetchJSON<Models.User>("/api/v1/me")
       .then((user) => {
