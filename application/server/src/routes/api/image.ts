@@ -13,9 +13,50 @@ import { UPLOAD_PATH } from "@web-speed-hackathon-2026/server/src/paths";
 const EXTENSION = "avif";
 
 /**
- * JPEG EXIF から ImageDescription (tag 270) を抽出する
+ * TIFF IFD から ImageDescription (tag 270) を抽出する
+ */
+function extractDescriptionFromTiffIFD(buf: Buffer, tiffStart: number): string {
+  const le = buf[tiffStart] === 0x49; // 'I' = little-endian
+  const readU16 = le ? (o: number) => buf.readUInt16LE(o) : (o: number) => buf.readUInt16BE(o);
+  const readU32 = le ? (o: number) => buf.readUInt32LE(o) : (o: number) => buf.readUInt32BE(o);
+
+  let ifdOffset = readU32(tiffStart + 4);
+  while (ifdOffset !== 0 && tiffStart + ifdOffset + 2 < buf.length) {
+    const numEntries = readU16(tiffStart + ifdOffset);
+    for (let j = 0; j < numEntries; j++) {
+      const entry = tiffStart + ifdOffset + 2 + j * 12;
+      if (entry + 12 > buf.length) break;
+      if (readU16(entry) === 270) {
+        const count = readU32(entry + 4);
+        const valOffset = count <= 4 ? entry + 8 : tiffStart + readU32(entry + 8);
+        if (valOffset + count > buf.length) return "";
+        const raw = buf.subarray(valOffset, valOffset + count);
+        const end = raw.indexOf(0);
+        return (end >= 0 ? raw.subarray(0, end) : raw).toString("utf-8");
+      }
+    }
+    const nextPos = tiffStart + ifdOffset + 2 + numEntries * 12;
+    if (nextPos + 4 > buf.length) break;
+    ifdOffset = readU32(nextPos);
+  }
+  return "";
+}
+
+/**
+ * JPEG EXIF / TIFF から ImageDescription (tag 270) を抽出する
  */
 function extractImageDescription(buf: Buffer): string {
+  if (buf.length < 8) return "";
+
+  // TIFF ファイル: 先頭が II (little-endian) or MM (big-endian) + magic 42
+  if ((buf[0] === 0x49 && buf[1] === 0x49) || (buf[0] === 0x4d && buf[1] === 0x4d)) {
+    const magic = buf[0] === 0x49 ? buf.readUInt16LE(2) : buf.readUInt16BE(2);
+    if (magic === 42) {
+      return extractDescriptionFromTiffIFD(buf, 0);
+    }
+  }
+
+  // JPEG EXIF
   let i = 0;
   while (i < Math.min(buf.length, 10000)) {
     if (buf[i] !== 0xff) {
@@ -30,22 +71,7 @@ function extractImageDescription(buf: Buffer): string {
     if (marker === 0xd9 || marker === 0xda) break;
     const segLen = buf.readUInt16BE(i + 2);
     if (marker === 0xe1 && buf.subarray(i + 4, i + 10).toString("ascii") === "Exif\0\0") {
-      const tiffStart = i + 10;
-      const le = buf[tiffStart] === 0x49; // 'I'
-      const readU16 = le ? (o: number) => buf.readUInt16LE(o) : (o: number) => buf.readUInt16BE(o);
-      const readU32 = le ? (o: number) => buf.readUInt32LE(o) : (o: number) => buf.readUInt32BE(o);
-      const ifdOffset = readU32(tiffStart + 4);
-      const numEntries = readU16(tiffStart + ifdOffset);
-      for (let j = 0; j < numEntries; j++) {
-        const entry = tiffStart + ifdOffset + 2 + j * 12;
-        if (readU16(entry) === 270) {
-          const count = readU32(entry + 4);
-          const valOffset = count <= 4 ? entry + 8 : tiffStart + readU32(entry + 8);
-          const raw = buf.subarray(valOffset, valOffset + count);
-          const end = raw.indexOf(0);
-          return (end >= 0 ? raw.subarray(0, end) : raw).toString("utf-8");
-        }
-      }
+      return extractDescriptionFromTiffIFD(buf, i + 10);
     }
     i += 2 + segLen;
   }
