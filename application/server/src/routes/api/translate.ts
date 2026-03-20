@@ -1,6 +1,4 @@
 import { Router } from "express";
-import { getLlama, LlamaChatSession, resolveModelFile } from "node-llama-cpp";
-import type { LlamaModel, LlamaContext } from "node-llama-cpp";
 
 const TRANSLATION_MAP: Record<string, string> = {
   "昔はここまで綺麗な写真をスマホで撮れなかったよ、スマホのカメラもすごいなぁ":
@@ -47,61 +45,16 @@ const TRANSLATION_MAP: Record<string, string> = {
   "画像テスト": "Image test",
 };
 
-// Runtime cache for Gemma translations
 const runtimeCache = new Map<string, string>();
 
-// Lazy-loaded Gemma model singleton
-let _model: LlamaModel | null = null;
-let _context: LlamaContext | null = null;
-let _initPromise: Promise<void> | null = null;
-
-const MODEL_URI = "hf:mradermacher/gemma-2-2b-jpn-it-GGUF:Q4_K_M";
-const MODELS_DIR = new URL("../../../models", import.meta.url).pathname;
-
-async function ensureModel(): Promise<{ model: LlamaModel; context: LlamaContext }> {
-  if (_model && _context) {
-    return { model: _model, context: _context };
+async function translateWithGoogle(text: string): Promise<string> {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=en&dt=t&q=${encodeURIComponent(text)}`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    return text;
   }
-
-  if (!_initPromise) {
-    _initPromise = (async () => {
-      const modelPath = await resolveModelFile(MODEL_URI, MODELS_DIR);
-      const llama = await getLlama();
-      _model = await llama.loadModel({ modelPath });
-      _context = await _model.createContext();
-    })();
-  }
-
-  await _initPromise;
-  return { model: _model!, context: _context! };
-}
-
-async function translateWithGemma(text: string): Promise<string> {
-  const { context } = await ensureModel();
-  const session = new LlamaChatSession({
-    contextSequence: context.getSequence(),
-    systemPrompt:
-      "You are a professional translator. Translate the following text from Japanese to English. " +
-      'Provide as JSON only in the format: { "result": "{{translated text}}" } without any additional explanations.',
-  });
-
-  try {
-    const response = await session.prompt(text, {
-      maxTokens: 256,
-      temperature: 0,
-    });
-
-    const parsed = JSON.parse(response) as { result?: string };
-    if (parsed.result) {
-      return parsed.result;
-    }
-  } catch {
-    // JSON parse failure — try extracting from raw response
-  } finally {
-    session.dispose();
-  }
-
-  return text;
+  const data = (await res.json()) as [[[string, string]]];
+  return data[0].map((s) => s[0]).join("");
 }
 
 export const translateRouter = Router();
@@ -125,9 +78,9 @@ translateRouter.post("/translate", async (req, res) => {
     return res.status(200).type("application/json").send({ result: cached });
   }
 
-  // 3. Local Gemma fallback
+  // 3. Google Translate fallback
   try {
-    const translated = await translateWithGemma(text);
+    const translated = await translateWithGoogle(text);
     if (translated !== text) {
       runtimeCache.set(text, translated);
     }
