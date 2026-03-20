@@ -4,6 +4,7 @@ import { Transform } from "node:stream";
 
 import type { Request, Response } from "express";
 
+import { User } from "@web-speed-hackathon-2026/server/src/models";
 import { CLIENT_DIST_PATH } from "./paths";
 import { prefetchSSRData } from "./ssr-prefetch";
 
@@ -39,6 +40,7 @@ type RenderAppFn = (
   onShellReady: (result: { pipe: (dest: NodeJS.WritableStream) => void; abort: () => void }) => void,
   onShellError: (error: unknown) => void,
   onError: (error: unknown) => void,
+  options?: { activeUser?: unknown },
 ) => { abort: () => void };
 
 let renderAppFn: RenderAppFn | null = null;
@@ -81,6 +83,18 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
     return;
   }
 
+  let activeUser = null;
+  if (req.session.userId) {
+    try {
+      const user = await User.findByPk(req.session.userId);
+      if (user) {
+        activeUser = user.toJSON();
+      }
+    } catch {
+      // ignore — render without user
+    }
+  }
+
   const ssrData = await prefetchSSRData(req.url);
 
   const ssrDataScript = Object.keys(ssrData).length > 0
@@ -121,5 +135,6 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
     (error) => {
       console.error("SSR render error:", error);
     },
+    { activeUser },
   );
 }

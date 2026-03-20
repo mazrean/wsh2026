@@ -27,6 +27,7 @@ export function renderApp(
   onShellReady: (result: SSRResult) => void,
   onShellError: (error: unknown) => void,
   onError: (error: unknown) => void,
+  options?: { activeUser?: Models.User | null },
 ): { abort: () => void } {
   const store = createSSRStore();
 
@@ -34,7 +35,7 @@ export function renderApp(
     <SSRDataProvider value={ssrData}>
       <Provider store={store}>
         <StaticRouter location={url}>
-          <AppContainer />
+          <AppContainer initialActiveUser={options?.activeUser ?? null} />
         </StaticRouter>
       </Provider>
     </SSRDataProvider>,
