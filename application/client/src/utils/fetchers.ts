@@ -33,7 +33,13 @@ export async function sendJSON<T>(url: string, data: object): Promise<T> {
     body: JSON.stringify(data),
   });
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+    const err = new Error(`HTTP ${response.status}`) as Error & { responseJSON: unknown };
+    try {
+      err.responseJSON = await response.json();
+    } catch {
+      // ignore parse errors
+    }
+    throw err;
   }
   return response.json() as Promise<T>;
 }
