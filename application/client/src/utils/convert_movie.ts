@@ -61,7 +61,8 @@ export async function convertMovie(file: File, _options: Options): Promise<Blob>
 
     video.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Video load failed"));
+      // ブラウザが再生できない形式の場合、元ファイルをそのまま返す
+      resolve(file);
     };
   });
 }
