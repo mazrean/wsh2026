@@ -8,7 +8,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { UPLOAD_PATH } from "@web-speed-hackathon-2026/server/src/paths";
 
-const ALLOWED_EXTENSIONS = ["gif", "webm", "mp4"];
+const ALLOWED_EXTENSIONS = ["gif", "webm", "mp4", "mkv"];
 
 export const movieRouter = Router();
 
@@ -27,7 +27,8 @@ movieRouter.post("/movies", async (req, res) => {
 
   const movieId = uuidv4();
 
-  const filePath = path.resolve(UPLOAD_PATH, `./movies/${movieId}.${type.ext}`);
+  // getMoviePath は常に .mp4 を返すので、統一して .mp4 で保存
+  const filePath = path.resolve(UPLOAD_PATH, `./movies/${movieId}.mp4`);
   await fs.mkdir(path.resolve(UPLOAD_PATH, "movies"), { recursive: true });
   await fs.writeFile(filePath, req.body);
 

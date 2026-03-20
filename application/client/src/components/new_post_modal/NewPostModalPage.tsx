@@ -65,10 +65,9 @@ export const NewPostModalPage = ({ id, hasError, isLoading, onResetError, onSubm
             movie: undefined,
             sound: undefined,
           }));
-
-          setIsConverting(false);
         })
-        .catch(console.error);
+        .catch(console.error)
+        .finally(() => setIsConverting(false));
     }
   }, []);
 
@@ -97,18 +96,18 @@ export const NewPostModalPage = ({ id, hasError, isLoading, onResetError, onSubm
 
       convertMovie(file, { extension: "gif", size: undefined })
         .then((converted) => {
+          const ext = converted.type.includes("mp4") ? "mp4" : converted.type.includes("webm") ? "webm" : "mp4";
           setParams((params) => ({
             ...params,
             images: [],
-            movie: new File([converted], "converted.webm", {
-              type: "video/webm",
+            movie: new File([converted], `converted.${ext}`, {
+              type: converted.type || "video/mp4",
             }),
             sound: undefined,
           }));
-
-          setIsConverting(false);
         })
-        .catch(console.error);
+        .catch(console.error)
+        .finally(() => setIsConverting(false));
     }
   }, []);
 
