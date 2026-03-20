@@ -70,7 +70,7 @@ imageRouter.post("/images", async (req, res) => {
   const imageId = uuidv4();
   const alt = extractImageDescription(req.body);
 
-  const avifBuffer = await sharp(req.body).avif().toBuffer();
+  const avifBuffer = await sharp(req.body).resize({ width: 640, withoutEnlargement: true }).avif({ quality: 50 }).toBuffer();
 
   const filePath = path.resolve(UPLOAD_PATH, `./images/${imageId}.${EXTENSION}`);
   await fs.mkdir(path.resolve(UPLOAD_PATH, "images"), { recursive: true });
