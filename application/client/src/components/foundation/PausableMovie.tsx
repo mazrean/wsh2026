@@ -10,7 +10,7 @@ interface Props {
 export const PausableMovie = ({ src }: Props) => {
   return (
     <AspectRatioBox aspectHeight={1} aspectWidth={1}>
-      <img alt="" className="h-full w-full object-cover" src={src} />
+      <video autoPlay loop muted playsInline className="h-full w-full object-cover" src={src} />
     </AspectRatioBox>
   );
 };
