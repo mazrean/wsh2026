@@ -12,8 +12,8 @@ import { PostContainer } from "./PostContainer";
 import { UserProfileContainer } from "./UserProfileContainer";
 const DirectMessageListContainer = React.lazy(() => import("./DirectMessageListContainer").then((m) => ({ default: m.DirectMessageListContainer })));
 const DirectMessageContainer = React.lazy(() => import("./DirectMessageContainer").then((m) => ({ default: m.DirectMessageContainer })));
-const SearchContainer = React.lazy(() => import("./SearchContainer").then((m) => ({ default: m.SearchContainer })));
-const TermContainer = React.lazy(() => import("./TermContainer").then((m) => ({ default: m.TermContainer })));
+import { SearchContainer } from "./SearchContainer";
+import { TermContainer } from "./TermContainer";
 import { CrokContainer } from "./CrokContainer";
 const NotFoundContainer = React.lazy(() => import("./NotFoundContainer").then((m) => ({ default: m.NotFoundContainer })));
 
