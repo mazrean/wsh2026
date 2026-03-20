@@ -30,22 +30,22 @@ cd application && pnpm run build
 
 ## Score Check (Scoring Tool)
 
-1. Start the server:
+1. Start the server via portless:
    ```bash
-   lsof -ti:3000 | xargs kill -9 2>/dev/null || true
-   cd application && pnpm run start &
-   timeout 60 bash -c 'until curl -s http://localhost:3000 > /dev/null 2>&1; do sleep 1; done'
+   portless proxy start 2>/dev/null || true
+   cd application && portless wsh pnpm run start &
+   timeout 60 bash -c 'until curl -s http://wsh.localhost:1355 > /dev/null 2>&1; do sleep 1; done'
    ```
 
 2. Run scoring tool for Crok AI:
    ```bash
-   cd scoring-tool && pnpm start --applicationUrl http://localhost:3000 --targetName "ユーザーフロー: Crok AIチャット"
+   cd scoring-tool && pnpm start --applicationUrl http://wsh.localhost:1355 --targetName "ユーザーフロー: Crok AIチャット"
    ```
 
 ## VRT Verification
 
 ```bash
-cd application/e2e && pnpm exec playwright test
+cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test
 ```
 
 ### If VRT Passes

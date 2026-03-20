@@ -49,16 +49,16 @@ If build fails: Look for remaining jQuery imports or ProvidePlugin references.
 
 ## Score Check (Scoring Tool)
 
-1. Start the server:
+1. Start the server via portless:
    ```bash
-   lsof -ti:3000 | xargs kill -9 2>/dev/null || true
-   cd application && pnpm run start &
-   timeout 60 bash -c 'until curl -s http://localhost:3000 > /dev/null 2>&1; do sleep 1; done'
+   portless proxy start 2>/dev/null || true
+   cd application && portless wsh pnpm run start &
+   timeout 60 bash -c 'until curl -s http://wsh.localhost:1355 > /dev/null 2>&1; do sleep 1; done'
    ```
 
 2. Run scoring tool:
    ```bash
-   cd scoring-tool && pnpm start --applicationUrl http://localhost:3000
+   cd scoring-tool && pnpm start --applicationUrl http://wsh.localhost:1355
    ```
 
 3. Expect major TBT improvement from removing sync XHR.
@@ -68,7 +68,7 @@ If build fails: Look for remaining jQuery imports or ProvidePlugin references.
 This step is **mandatory**. Do not skip.
 
 ```bash
-cd application/e2e && pnpm exec playwright test
+cd application/e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test
 ```
 
 ### If VRT Passes
