@@ -23,10 +23,11 @@ Web Speed Hackathon 2026 — 「CaX」という架空SNSアプリのパフォー
 mise trust && mise install
 pnpm install --frozen-lockfile
 
-# ビルド・起動
+# ビルド・起動 (portless 経由)
 pnpm run build                    # webpack クライアントビルド
-pnpm run start                    # サーバー起動 (localhost:3000)
-                                  # webpack-dev-server は localhost:8080 → :3000 プロキシ
+portless proxy start              # portless プロキシ起動 (初回のみ)
+portless wsh pnpm run start       # サーバー起動 → http://wsh.localhost:1355
+                                  # portless が PORT 環境変数を自動設定
 
 # 型チェック・リント
 pnpm run typecheck                # tsc (client + server)
@@ -34,10 +35,10 @@ pnpm run format                   # oxlint --fix + oxfmt
 pnpm run format:oxlint            # oxlint のみ
 pnpm run format:oxfmt             # oxfmt のみ
 
-# テスト
-cd e2e && pnpm exec playwright test              # VRT 全実行
-cd e2e && pnpm exec playwright test <test-file>  # 単一テスト
-cd e2e && pnpm exec playwright test --update-snapshots  # スナップショット更新
+# テスト (portless URL を使用)
+cd e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test              # VRT 全実行
+cd e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test <test-file>  # 単一テスト
+cd e2e && E2E_BASE_URL=http://wsh.localhost:1355 pnpm exec playwright test --update-snapshots  # スナップショット更新
 ```
 
 ## Architecture
