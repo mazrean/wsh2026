@@ -35,13 +35,15 @@ export async function waitForVisibleMedia(page: Page): Promise<void> {
           (img as HTMLImageElement).naturalWidth > 0 && (img as HTMLImageElement).naturalHeight > 0,
       );
 
-      // ビューポート内の動画コンテナに canvas または video が出現しているか
+      // ビューポート内の動画コンテナに img, canvas, または video が出現しているか
       const movieAreas = Array.from(document.querySelectorAll("main [data-movie-area]")).filter(
         isInViewport,
       );
       const moviesReady = movieAreas.every((area) => {
+        const img = area.querySelector("img");
         const canvas = area.querySelector("canvas");
         const video = area.querySelector("video");
+        if (img) return (img as HTMLImageElement).naturalWidth > 0 && (img as HTMLImageElement).naturalHeight > 0;
         if (canvas) return canvas.width > 0 && canvas.height > 0;
         if (video) return (video as HTMLVideoElement).readyState >= 1;
         return false;
