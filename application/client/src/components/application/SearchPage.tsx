@@ -7,19 +7,18 @@ import {
   sanitizeSearchText,
 } from "@web-speed-hackathon-2026/client/src/search/services";
 import { validate } from "@web-speed-hackathon-2026/client/src/search/validation";
-import { analyzeSentiment } from "@web-speed-hackathon-2026/client/src/utils/negaposi_analyzer";
 
 import { Button } from "../foundation/Button";
 
 interface Props {
   query: string;
   results: Models.Post[];
+  isNegative: boolean;
   initialValues?: { searchText: string };
 }
 
-export const SearchPage = ({ query, results, initialValues }: Props) => {
+export const SearchPage = ({ query, results, isNegative, initialValues }: Props) => {
   const navigate = useNavigate();
-  const [isNegative, setIsNegative] = useState(false);
   const [searchText, setSearchText] = useState(initialValues?.searchText || "");
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
@@ -29,30 +28,6 @@ export const SearchPage = ({ query, results, initialValues }: Props) => {
   }, [initialValues?.searchText]);
 
   const parsed = parseSearchQuery(query);
-
-  useEffect(() => {
-    if (!parsed.keywords) {
-      setIsNegative(false);
-      return;
-    }
-
-    let isMounted = true;
-    analyzeSentiment(parsed.keywords)
-      .then((result) => {
-        if (isMounted) {
-          setIsNegative(result.label === "negative");
-        }
-      })
-      .catch(() => {
-        if (isMounted) {
-          setIsNegative(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [parsed.keywords]);
 
   const searchConditionText = useMemo(() => {
     const parts: string[] = [];

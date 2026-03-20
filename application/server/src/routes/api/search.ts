@@ -1,8 +1,36 @@
+import Bluebird from "bluebird";
 import { Router } from "express";
+import kuromoji, { type IpadicFeatures, type Tokenizer } from "kuromoji";
+import analyze from "negaposi-analyzer-ja";
+import path from "node:path";
 import { Op } from "sequelize";
 
 import { Post } from "@web-speed-hackathon-2026/server/src/models";
 import { parseSearchQuery } from "@web-speed-hackathon-2026/server/src/utils/parse_search_query.js";
+
+let cachedTokenizer: Tokenizer<IpadicFeatures> | null = null;
+
+async function getTokenizer(): Promise<Tokenizer<IpadicFeatures>> {
+  if (cachedTokenizer) {
+    return cachedTokenizer;
+  }
+  const dicPath = path.resolve(import.meta.dirname, "../../../../client/node_modules/kuromoji/dict");
+  const builder = Bluebird.promisifyAll(kuromoji.builder({ dicPath }));
+  cachedTokenizer = await builder.buildAsync();
+  return cachedTokenizer;
+}
+
+type SentimentLabel = "positive" | "negative" | "neutral";
+
+async function analyzeSentiment(text: string): Promise<SentimentLabel> {
+  const tokenizer = await getTokenizer();
+  const tokens = tokenizer.tokenize(text);
+  const score = analyze(tokens);
+
+  if (score > 0.1) return "positive";
+  if (score < -0.1) return "negative";
+  return "neutral";
+}
 
 export const searchRouter = Router();
 
@@ -10,14 +38,14 @@ searchRouter.get("/search", async (req, res) => {
   const query = req.query["q"];
 
   if (typeof query !== "string" || query.trim() === "") {
-    return res.status(200).type("application/json").send([]);
+    return res.status(200).type("application/json").send({ posts: [], sentiment: "neutral" });
   }
 
   const { keywords, sinceDate, untilDate } = parseSearchQuery(query);
 
   // キーワードも日付フィルターもない場合は空配列を返す
   if (!keywords && !sinceDate && !untilDate) {
-    return res.status(200).type("application/json").send([]);
+    return res.status(200).type("application/json").send({ posts: [], sentiment: "neutral" });
   }
 
   const searchTerm = keywords ? `%${keywords}%` : null;
@@ -51,13 +79,17 @@ searchRouter.get("/search", async (req, res) => {
       }
     : dateWhere;
 
-  const posts = await Post.findAll({
-    where: whereClause,
-    limit,
-    offset,
-    subQuery: false,
-  });
+  // 検索とセンチメント分析を並行実行
+  const [posts, sentiment] = await Promise.all([
+    Post.findAll({
+      where: whereClause,
+      limit,
+      offset,
+      subQuery: false,
+    }),
+    keywords ? analyzeSentiment(keywords) : Promise.resolve("neutral" as SentimentLabel),
+  ]);
 
   res.header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
-  return res.status(200).type("application/json").send(posts);
+  return res.status(200).type("application/json").send({ posts, sentiment });
 });
