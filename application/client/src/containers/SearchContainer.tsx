@@ -22,13 +22,13 @@ export const SearchContainer = () => {
     return data.posts;
   }, []);
 
-  const { data: posts, fetchMore } = useInfiniteFetch<Models.Post>(
+  const { data: posts, fetchMore, isLoading } = useInfiniteFetch<Models.Post>(
     query ? `/api/v1/search?q=${encodeURIComponent(query)}` : "",
     searchFetcher,
   );
 
   return (
-    <InfiniteScroll fetchMore={fetchMore} items={posts}>
+    <InfiniteScroll fetchMore={fetchMore} items={posts} isLoading={isLoading}>
       <Helmet>
         <title>検索 - CaX</title>
       </Helmet>
