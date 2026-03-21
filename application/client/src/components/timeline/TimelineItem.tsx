@@ -59,8 +59,10 @@ export const TimelineItem = React.memo(({ post, priority }: Props) => {
           >
             <img
               alt={post.user.profileImage.alt}
+              height={64}
               loading={priority ? "eager" : "lazy"}
               src={getProfileImagePath(post.user.profileImage.id)}
+              width={64}
             />
           </Link>
         </div>
