@@ -11,6 +11,7 @@ import { prefetchSSRData } from "./ssr-prefetch";
 
 let headContent = "";
 let scriptTags = "";
+let preloadHints = "";
 
 function inlineCss(head: string): string {
   return head.replace(
@@ -48,6 +49,15 @@ function loadAssets(): void {
     const scripts = bodyContent.match(/<script[\s\S]*?<\/script>/g);
     scriptTags = scripts ? scripts.join("") : "";
   }
+
+  // スクリプトタグからsrcを抽出してpreloadヒントを生成
+  const scriptSrcs = scriptTags.match(/src="([^"]+)"/g) || [];
+  preloadHints = scriptSrcs
+    .map((match) => {
+      const src = match.replace(/^src="/, "").replace(/"$/, "");
+      return `<link rel="preload" href="${src}" as="script">`;
+    })
+    .join("");
 }
 
 loadAssets();
@@ -153,7 +163,7 @@ export async function renderApp(req: Request, res: Response): Promise<void> {
         res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
       }
       res.write(
-        `<!doctype html><html lang="ja"><head>${headContent}</head><body class="bg-cax-canvas text-cax-text"><div id="app">`,
+        `<!doctype html><html lang="ja"><head>${preloadHints}${headContent}</head><body class="bg-cax-canvas text-cax-text"><div id="app">`,
       );
 
       const transform = new Transform({
