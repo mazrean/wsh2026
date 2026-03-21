@@ -27,6 +27,9 @@ export function useInfiniteFetch<T>(
     isLoading: !ssrData,
   });
 
+  const apiPathRef = useRef(apiPath);
+  apiPathRef.current = apiPath;
+
   const fetchMore = useCallback(() => {
     const { isLoading, offset } = internalRef.current;
     if (isLoading) {
@@ -42,8 +45,9 @@ export function useInfiniteFetch<T>(
       offset,
     };
 
-    const sep = apiPath.includes('?') ? '&' : '?';
-    const url = `${apiPath}${sep}limit=${LIMIT}&offset=${offset}`;
+    const currentApiPath = apiPathRef.current;
+    const sep = currentApiPath.includes('?') ? '&' : '?';
+    const url = `${currentApiPath}${sep}limit=${LIMIT}&offset=${offset}`;
     void fetcher(url).then(
       (allData) => {
         setResult((cur) => ({
@@ -68,7 +72,7 @@ export function useInfiniteFetch<T>(
         };
       },
     );
-  }, [apiPath, fetcher]);
+  }, [fetcher]);
 
   const ssrDataConsumed = useRef(!!ssrData);
   useEffect(() => {

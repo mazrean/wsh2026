@@ -42,12 +42,17 @@ export const DirectMessagePage = ({
   const [text, setText] = useState("");
   const textAreaRows = Math.min((text || "").split("\n").length, 5);
   const isInvalid = text.trim().length === 0;
-  const scrollHeightRef = useRef(0);
+
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLTextAreaElement>) => {
       setText(event.target.value);
-      onTyping();
+
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      typingTimeoutRef.current = setTimeout(() => {
+        onTyping();
+      }, 500);
     },
     [onTyping],
   );
@@ -73,19 +78,10 @@ export const DirectMessagePage = ({
   );
 
   useEffect(() => {
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const height = entry.contentRect.height;
-        if (height !== scrollHeightRef.current) {
-          scrollHeightRef.current = height;
-          window.scrollTo(0, height);
-        }
-      }
+    requestAnimationFrame(() => {
+      window.scrollTo(0, document.body.scrollHeight);
     });
-    observer.observe(document.body);
-
-    return () => observer.disconnect();
-  }, []);
+  }, [conversation.messages.length]);
 
   if (conversationError != null) {
     return (

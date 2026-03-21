@@ -21,7 +21,7 @@ async function sendNewPost({ images, movie, sound, text }: SubmitParams): Promis
       }),
     ),
     movie: movie ? await sendFile("/api/v1/movies", movie) : undefined,
-    sound: sound ? await sendFile("/api/v1/sounds", sound) : undefined,
+    soundId: sound ? (await sendFile<{ id: string }>("/api/v1/sounds", sound)).id : undefined,
     text,
   };
 

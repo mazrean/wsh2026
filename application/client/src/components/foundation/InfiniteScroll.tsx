@@ -4,11 +4,19 @@ interface Props {
   children: ReactNode;
   items: any[];
   fetchMore: () => void;
+  isLoading?: boolean;
 }
 
-export const InfiniteScroll = ({ children, fetchMore, items }: Props) => {
+export const InfiniteScroll = ({ children, fetchMore, items, isLoading }: Props) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const latestItem = items[items.length - 1];
+  const fetchMoreRef = useRef(fetchMore);
+  fetchMoreRef.current = fetchMore;
+
+  const isLoadingRef = useRef(isLoading);
+  isLoadingRef.current = isLoading;
+
+  const hasItemsRef = useRef(items.length > 0);
+  hasItemsRef.current = items.length > 0;
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -17,18 +25,16 @@ export const InfiniteScroll = ({ children, fetchMore, items }: Props) => {
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry?.isIntersecting && latestItem !== undefined) {
-          fetchMore();
+        if (entry?.isIntersecting && !isLoadingRef.current && hasItemsRef.current) {
+          fetchMoreRef.current();
         }
       },
-      {
-        rootMargin: "200px",
-      },
+      { rootMargin: "200px" },
     );
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [latestItem, fetchMore]);
+  }, []);
 
   return (
     <>
