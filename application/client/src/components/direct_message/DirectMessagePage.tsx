@@ -42,7 +42,6 @@ export const DirectMessagePage = ({
   const [text, setText] = useState("");
   const textAreaRows = Math.min((text || "").split("\n").length, 5);
   const isInvalid = text.trim().length === 0;
-  const scrollHeightRef = useRef(0);
 
   const handleChange = useCallback(
     (event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -73,26 +72,10 @@ export const DirectMessagePage = ({
   );
 
   useEffect(() => {
-    let rafId = 0;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const height = entry.contentRect.height;
-        if (height !== scrollHeightRef.current) {
-          scrollHeightRef.current = height;
-          cancelAnimationFrame(rafId);
-          rafId = requestAnimationFrame(() => {
-            window.scrollTo(0, height);
-          });
-        }
-      }
+    requestAnimationFrame(() => {
+      window.scrollTo(0, document.body.scrollHeight);
     });
-    observer.observe(document.body);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-    };
-  }, []);
+  }, [conversation.messages.length]);
 
   if (conversationError != null) {
     return (
