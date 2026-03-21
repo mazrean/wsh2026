@@ -102,6 +102,33 @@ const config = {
     minimize: true,
     splitChunks: {
       chunks: "all",
+      maxInitialRequests: 10,
+      cacheGroups: {
+        react: {
+          test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+          name: "react",
+          priority: 20,
+          chunks: "all",
+        },
+        markdown: {
+          test: /[\\/]node_modules[\\/](react-markdown|rehype-katex|remark-.*|rehype-.*|unified|unist-.*|hast-.*|mdast-.*|micromark.*|katex)[\\/]/,
+          name: "markdown",
+          priority: 15,
+          chunks: "all",
+        },
+        syntaxHighlighter: {
+          test: /[\\/]node_modules[\\/](react-syntax-highlighter|highlight\.js|refractor|prismjs)[\\/]/,
+          name: "syntax",
+          priority: 15,
+          chunks: "all",
+        },
+        vendor: {
+          test: /[\\/]node_modules[\\/]/,
+          name: "vendor",
+          priority: 10,
+          chunks: "all",
+        },
+      },
     },
     concatenateModules: true,
     usedExports: true,
