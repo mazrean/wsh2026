@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useId, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { HelmetProvider } from "react-helmet";
 import { Route, Routes, useLocation, useNavigate } from "react-router";
 
@@ -51,8 +51,8 @@ export const AppContainer = ({ initialActiveUser }: AppContainerProps = {}) => {
     navigate("/");
   }, [navigate]);
 
-  const authModalId = useId();
-  const newPostModalId = useId();
+  const authModalId = "auth-modal";
+  const newPostModalId = "new-post-modal";
 
   return (
     <HelmetProvider>

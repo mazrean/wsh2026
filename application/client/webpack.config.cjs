@@ -90,7 +90,14 @@ const config = {
   ],
   resolve: {
     extensions: [".tsx", ".ts", ".mjs", ".cjs", ".jsx", ".js"],
-    alias: {},
+    alias: {
+      "react$": path.resolve(SRC_PATH, "preact-compat-shim.js"),
+      "react-dom$": "preact/compat",
+      "react-dom/client": "preact/compat/client",
+      "react-dom/test-utils": "preact/test-utils",
+      "react/jsx-runtime": "preact/jsx-runtime",
+      "react/jsx-dev-runtime": "preact/jsx-runtime",
+    },
     fallback: {
       fs: false,
       path: false,
@@ -126,7 +133,7 @@ const config = {
       maxInitialRequests: 10,
       cacheGroups: {
         react: {
-          test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+          test: /[\\/]node_modules[\\/](preact|react-router|scheduler)[\\/]/,
           name: "react",
           priority: 20,
           chunks: "all",

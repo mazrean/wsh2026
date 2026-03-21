@@ -1,4 +1,6 @@
-import { MouseEvent, useCallback, useId } from "react";
+import { MouseEvent, useCallback, useState } from "react";
+
+let coveredImageCounter = 0;
 
 import { Button } from "@web-speed-hackathon-2026/client/src/components/foundation/Button";
 import { Modal } from "@web-speed-hackathon-2026/client/src/components/modal/Modal";
@@ -18,7 +20,7 @@ interface Props {
  * アスペクト比を維持したまま、要素のコンテンツボックス全体を埋めるように画像を拡大縮小します
  */
 export const CoveredImage = ({ alt, src, srcSet, sizes, loading = "lazy", priority, width, height }: Props) => {
-  const dialogId = useId();
+  const [dialogId] = useState(() => `img-alt-${coveredImageCounter++}`);
   const handleDialogClick = useCallback((ev: MouseEvent<HTMLDialogElement>) => {
     ev.stopPropagation();
   }, []);

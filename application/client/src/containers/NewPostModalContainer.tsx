@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { Modal } from "@web-speed-hackathon-2026/client/src/components/modal/Modal";
@@ -33,7 +33,7 @@ interface Props {
 }
 
 export const NewPostModalContainer = ({ id }: Props) => {
-  const dialogId = useId();
+  const dialogId = "new-post-heading";
   const ref = useRef<HTMLDialogElement>(null);
   const [resetKey, setResetKey] = useState(0);
   useEffect(() => {

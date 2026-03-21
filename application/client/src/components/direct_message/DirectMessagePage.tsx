@@ -1,7 +1,6 @@
 import {
   ChangeEvent,
   useCallback,
-  useId,
   useRef,
   useState,
   KeyboardEvent,
@@ -33,7 +32,7 @@ export const DirectMessagePage = ({
   onSubmit,
 }: Props) => {
   const formRef = useRef<HTMLFormElement>(null);
-  const textAreaId = useId();
+  const textAreaId = "dm-textarea";
 
   const peer =
     conversation.initiator.id !== activeUser.id ? conversation.initiator : conversation.member;
