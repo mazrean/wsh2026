@@ -113,6 +113,10 @@ test.describe("投稿詳細 - 写真", () => {
     const coveredImage = page.locator(".grid img").first();
     await expect(coveredImage).toBeVisible({ timeout: 30_000 });
 
+    // メディアとCSSが安定するまで待つ
+    await waitForVisibleMedia(page);
+    await waitForPageToLoad(page);
+
     const position = await coveredImage.evaluate((el) => {
       return window.getComputedStyle(el).position;
     });
@@ -122,8 +126,6 @@ test.describe("投稿詳細 - 写真", () => {
     expect(naturalWidth).toBeGreaterThan(100);
 
     // VRT: 写真投稿詳細
-    await waitForVisibleMedia(page);
-    await waitForPageToLoad(page);
     await expect(page).toHaveScreenshot("post-detail-写真.png", {
       mask: dynamicMediaMask(page),
     });

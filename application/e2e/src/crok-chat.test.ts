@@ -43,7 +43,9 @@ test.describe("Crok AIチャット", () => {
     const chatInput = page.getByPlaceholder("メッセージを入力...");
     const prompt =
       "『走れメロス』って、冷笑系の“どうせ人なんか信じても無駄”に対する話なんだと思うんだけどどう？";
-    await chatInput.fill(prompt);
+    // ページが安定するまで待つ
+    await waitForPageToLoad(page);
+    await chatInput.pressSequentially(prompt);
 
     // 送信ボタンをクリック
     await page.getByRole("button", { name: "送信" }).click();
@@ -53,10 +55,10 @@ test.describe("Crok AIチャット", () => {
       timeout: 30_000,
     });
 
-    // ストリーミング中の表示を確認
-    await expect(page.getByText("AIが応答を生成中...")).toBeVisible({
-      timeout: 30_000,
-    });
+    // ストリーミング中 or 完了のいずれかが表示されるまで待つ（SSEが速いと生成中を見逃す）
+    await expect(
+      page.getByText("AIが応答を生成中...").or(page.getByText("Crok AIは間違いを起こす可能性があります。")),
+    ).toBeVisible({ timeout: 30_000 });
 
     // SSE完了を待つ（フッターテキストが変わる）
     await expect(page.getByText("Crok AIは間違いを起こす可能性があります。")).toBeVisible({
