@@ -30,8 +30,16 @@ crokRouter.get("/crok", async (req, res) => {
 
   let messageId = 0;
 
-  if (!res.closed) {
-    const data = JSON.stringify({ text: response, done: false });
+  // 行単位で分割して送信
+  const lines = response.split("\n");
+  const CHUNK_SIZE = 5;
+
+  for (let i = 0; i < lines.length; i += CHUNK_SIZE) {
+    if (res.closed) break;
+
+    const chunk = lines.slice(i, i + CHUNK_SIZE).join("\n");
+    const text = i + CHUNK_SIZE < lines.length ? chunk + "\n" : chunk;
+    const data = JSON.stringify({ text, done: false });
     res.write(`event: message\nid: ${messageId++}\ndata: ${data}\n\n`);
   }
 
