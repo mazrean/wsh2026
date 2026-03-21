@@ -6,7 +6,7 @@ import { parseSearchQuery } from "@web-speed-hackathon-2026/server/src/utils/par
 
 type SSRData = Record<string, unknown>;
 
-const LIMIT = 10;
+const LIMIT = 30;
 
 export async function prefetchSSRData(url: string): Promise<SSRData> {
   const data: SSRData = {};
@@ -89,15 +89,25 @@ export async function prefetchSSRData(url: string): Promise<SSRData> {
               }
             : dateWhere;
 
-          const posts = await Post.unscoped().findAll({
+          // ページング付きID取得
+          const matchedIds = await Post.unscoped().findAll({
+            attributes: ["id"],
             where: whereClause,
             limit: LIMIT,
             offset: 0,
             subQuery: false,
-            attributes: { exclude: ["userId", "movieId", "soundId"] },
-            include: POST_LIST_INCLUDE,
-            order: POST_LIST_ORDER,
+            include: [{ association: "user", attributes: [] }],
+            group: ["Post.id"],
           });
+
+          const posts = matchedIds.length > 0
+            ? await Post.unscoped().findAll({
+                where: { id: matchedIds.map((p) => p.id) },
+                attributes: { exclude: ["userId", "movieId", "soundId"] },
+                include: POST_LIST_INCLUDE,
+                order: POST_LIST_ORDER,
+              })
+            : [];
 
           const encodedQuery = encodeURIComponent(query);
           data[`/api/v1/search?q=${encodedQuery}&limit=${LIMIT}&offset=0`] = posts;
