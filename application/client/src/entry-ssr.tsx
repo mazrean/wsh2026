@@ -4,14 +4,13 @@ import { renderToPipeableStream } from "react-dom/server";
 import { Provider } from "react-redux";
 import { StaticRouter } from "react-router";
 import { combineReducers, legacy_createStore as createStore } from "redux";
-import { reducer as formReducer } from "redux-form";
 
 import { AppContainer } from "@web-speed-hackathon-2026/client/src/containers/AppContainer";
 import { type SSRData, SSRDataProvider } from "@web-speed-hackathon-2026/client/src/context/SSRDataContext";
 
 function createSSRStore() {
   const rootReducer = combineReducers({
-    form: formReducer,
+    _placeholder: (state = null) => state,
   });
   return createStore(rootReducer);
 }
