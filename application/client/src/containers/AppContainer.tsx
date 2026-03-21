@@ -4,7 +4,11 @@ import { Route, Routes, useLocation, useNavigate } from "react-router";
 
 import { AppPage } from "@web-speed-hackathon-2026/client/src/components/application/AppPage";
 import { AuthModalContainer } from "@web-speed-hackathon-2026/client/src/containers/AuthModalContainer";
-import { NewPostModalContainer } from "@web-speed-hackathon-2026/client/src/containers/NewPostModalContainer";
+const NewPostModalContainer = React.lazy(() =>
+  import("@web-speed-hackathon-2026/client/src/containers/NewPostModalContainer").then((m) => ({
+    default: m.NewPostModalContainer,
+  }))
+);
 import { fetchJSON, sendJSON } from "@web-speed-hackathon-2026/client/src/utils/fetchers";
 
 import { TimelineContainer } from "./TimelineContainer";
@@ -14,7 +18,9 @@ const DirectMessageListContainer = React.lazy(() => import("./DirectMessageListC
 const DirectMessageContainer = React.lazy(() => import("./DirectMessageContainer").then((m) => ({ default: m.DirectMessageContainer })));
 import { SearchContainer } from "./SearchContainer";
 import { TermContainer } from "./TermContainer";
-import { CrokContainer } from "./CrokContainer";
+const CrokContainer = React.lazy(() =>
+  import("./CrokContainer").then((m) => ({ default: m.CrokContainer }))
+);
 const NotFoundContainer = React.lazy(() => import("./NotFoundContainer").then((m) => ({ default: m.NotFoundContainer })));
 
 type AppContainerProps = {
@@ -82,7 +88,9 @@ export const AppContainer = ({ initialActiveUser }: AppContainerProps = {}) => {
       </AppPage>
 
       <AuthModalContainer id={authModalId} onUpdateActiveUser={setActiveUser} />
-      <NewPostModalContainer id={newPostModalId} />
+      <Suspense fallback={null}>
+        <NewPostModalContainer id={newPostModalId} />
+      </Suspense>
     </HelmetProvider>
   );
 };
