@@ -93,24 +93,26 @@ export function initDirectMessage(sequelize: Sequelize) {
 
     eventhub.emit(`dm:conversation/${conversation.id}:message`, message);
 
-    // Compute unread count with optimized query (no JOIN)
-    const receiverConversations = await DirectMessageConversation.unscoped().findAll({
-      attributes: ["id"],
-      where: {
-        [Op.or]: [{ initiatorId: receiverId }, { memberId: receiverId }],
-      },
-      raw: true,
-    });
-    const conversationIds = receiverConversations.map((c: { id: string }) => c.id);
+    // Compute unread count in background (don't block create())
+    void (async () => {
+      const receiverConversations = await DirectMessageConversation.unscoped().findAll({
+        attributes: ["id"],
+        where: {
+          [Op.or]: [{ initiatorId: receiverId }, { memberId: receiverId }],
+        },
+        raw: true,
+      });
+      const conversationIds = receiverConversations.map((c: { id: string }) => c.id);
 
-    const unreadCount = await DirectMessage.unscoped().count({
-      where: {
-        conversationId: { [Op.in]: conversationIds },
-        senderId: { [Op.ne]: receiverId },
-        isRead: false,
-      },
-    });
+      const unreadCount = await DirectMessage.unscoped().count({
+        where: {
+          conversationId: { [Op.in]: conversationIds },
+          senderId: { [Op.ne]: receiverId },
+          isRead: false,
+        },
+      });
 
-    eventhub.emit(`dm:unread/${receiverId}`, { unreadCount });
+      eventhub.emit(`dm:unread/${receiverId}`, { unreadCount });
+    })();
   });
 }
