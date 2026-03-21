@@ -9,7 +9,7 @@ interface Props {
 }
 
 export const ImageArea = ({ images, loading, priority }: Props) => {
-  const sizes = images.length === 1 ? "(max-width: 640px) 100vw, 640px" : "(max-width: 640px) 50vw, 320px";
+  const sizes = images.length === 1 ? "(max-width: 384px) 100vw, 384px" : "(max-width: 384px) 50vw, 192px";
 
   return (
     <AspectRatioBox aspectHeight={9} aspectWidth={16}>
