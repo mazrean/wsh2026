@@ -21,7 +21,7 @@ export const ImageArea = ({ images, loading, priority }: Props) => {
               // CSS Grid で表示領域を指定する
               className={`bg-cax-surface-subtle ${images.length === 1 ? "col-span-2" : "col-span-1"} ${images.length <= 2 || (images.length === 3 && idx === 0) ? "row-span-2" : "row-span-1"}`}
             >
-              <CoveredImage alt={image.alt} loading={loading} priority={priority && idx === 0} sizes={sizes} src={getImagePath(image.id)} srcSet={getImageSrcSet(image.id)} />
+              <CoveredImage alt={image.alt} height={216} loading={loading} priority={priority && idx === 0} sizes={sizes} src={getImagePath(image.id)} srcSet={getImageSrcSet(image.id)} width={384} />
             </div>
           );
         })}

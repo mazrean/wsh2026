@@ -10,12 +10,14 @@ interface Props {
   sizes?: string;
   loading?: "lazy" | "eager";
   priority?: boolean;
+  width?: number;
+  height?: number;
 }
 
 /**
  * アスペクト比を維持したまま、要素のコンテンツボックス全体を埋めるように画像を拡大縮小します
  */
-export const CoveredImage = ({ alt, src, srcSet, sizes, loading = "lazy", priority }: Props) => {
+export const CoveredImage = ({ alt, src, srcSet, sizes, loading = "lazy", priority, width, height }: Props) => {
   const dialogId = useId();
   const handleDialogClick = useCallback((ev: MouseEvent<HTMLDialogElement>) => {
     ev.stopPropagation();
@@ -28,10 +30,12 @@ export const CoveredImage = ({ alt, src, srcSet, sizes, loading = "lazy", priori
         className="absolute inset-0 h-full w-full object-cover"
         decoding={priority ? "auto" : "async"}
         fetchPriority={priority ? "high" : "auto"}
+        height={height}
         loading={priority ? "eager" : loading}
         sizes={sizes}
         src={src}
         srcSet={srcSet}
+        width={width}
       />
 
       <button

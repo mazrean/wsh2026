@@ -3,6 +3,7 @@ import { HelmetProvider } from "react-helmet";
 import { Route, Routes, useLocation, useNavigate } from "react-router";
 
 import { AppPage } from "@web-speed-hackathon-2026/client/src/components/application/AppPage";
+import { TimelineSkeleton } from "@web-speed-hackathon-2026/client/src/components/foundation/Skeleton";
 import { AuthModalContainer } from "@web-speed-hackathon-2026/client/src/containers/AuthModalContainer";
 const NewPostModalContainer = React.lazy(() =>
   import("@web-speed-hackathon-2026/client/src/containers/NewPostModalContainer").then((m) => ({
@@ -61,7 +62,7 @@ export const AppContainer = ({ initialActiveUser }: AppContainerProps = {}) => {
         newPostModalId={newPostModalId}
         onLogout={handleLogout}
       >
-        <Suspense fallback={<div />}>
+        <Suspense fallback={<TimelineSkeleton count={5} />}>
           <Routes>
             <Route element={<TimelineContainer />} path="/" />
             <Route
