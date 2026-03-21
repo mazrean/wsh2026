@@ -6,7 +6,7 @@
   "license": "MPL-2.0",
   "author": "CyberAgent, Inc.",
   "scripts": {
-    "build": "NODE_ENV=production webpack && node build-ssr.mjs",
+    "build": "bash subset-katex-fonts.sh && NODE_ENV=production webpack && node build-ssr.mjs",
     "typecheck": "tsc"
   },
   "dependencies": {

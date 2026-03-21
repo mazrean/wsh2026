@@ -46,7 +46,7 @@ const config = {
         use: [
           { loader: MiniCssExtractPlugin.loader },
           { loader: "css-loader", options: { url: false } },
-          { loader: "postcss-loader" },
+          { loader: "postcss-loader", options: { postcssOptions: { config: path.resolve(__dirname, "postcss.config.cjs") } } },
         ],
       },
       {
@@ -75,7 +75,7 @@ const config = {
     new CopyWebpackPlugin({
       patterns: [
         {
-          from: path.resolve(__dirname, "node_modules/katex/dist/fonts"),
+          from: path.resolve(__dirname, "src/fonts/katex-subset"),
           to: path.resolve(DIST_PATH, "styles/fonts"),
         },
       ],
