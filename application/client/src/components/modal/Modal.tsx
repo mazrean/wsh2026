@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import { ComponentPropsWithoutRef, forwardRef } from "react";
 
 interface Props extends ComponentPropsWithoutRef<"dialog"> {}
@@ -7,10 +6,7 @@ export const Modal = forwardRef<HTMLDialogElement, Props>(({ className, children
   return (
     <dialog
       ref={ref}
-      className={classNames(
-        "backdrop:bg-cax-overlay/50 bg-cax-surface fixed inset-0 m-auto w-full max-w-[calc(min(var(--container-md),100%)-var(--spacing)*4)] rounded-lg p-4",
-        className,
-      )}
+      className={`backdrop:bg-cax-overlay/50 bg-cax-surface fixed inset-0 m-auto w-full max-w-[calc(min(var(--container-md),100%)-var(--spacing)*4)] rounded-lg p-4 ${className ?? ""}`}
       {...props}
     >
       {children}

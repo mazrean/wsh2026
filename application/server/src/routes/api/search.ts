@@ -15,7 +15,7 @@ async function getTokenizer(): Promise<Tokenizer<IpadicFeatures>> {
   if (cachedTokenizer) {
     return cachedTokenizer;
   }
-  const dicPath = path.resolve(import.meta.dirname, "../../../../client/node_modules/kuromoji/dict");
+  const dicPath = path.resolve(import.meta.dirname, "../../../../server/node_modules/kuromoji/dict");
   const builder = Bluebird.promisifyAll(kuromoji.builder({ dicPath }));
   cachedTokenizer = await builder.buildAsync();
   return cachedTokenizer;

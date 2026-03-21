@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import {
   ChangeEvent,
   useCallback,
@@ -96,7 +95,9 @@ export const DirectMessagePage = ({
         <img
           alt={peer.profileImage.alt}
           className="h-12 w-12 rounded-full object-cover"
+          height={48}
           src={getProfileImagePath(peer.profileImage.id)}
+          width={48}
         />
         <div className="min-w-0">
           <h1 className="overflow-hidden text-xl font-bold text-ellipsis whitespace-nowrap">
@@ -122,18 +123,10 @@ export const DirectMessagePage = ({
             return (
               <li
                 key={message.id}
-                className={classNames(
-                  "flex flex-col w-full",
-                  isActiveUserSend ? "items-end" : "items-start",
-                )}
+                className={`flex flex-col w-full ${isActiveUserSend ? "items-end" : "items-start"}`}
               >
                 <p
-                  className={classNames(
-                    "max-w-3/4 rounded-xl border px-4 py-2 text-sm whitespace-pre-wrap leading-relaxed wrap-anywhere",
-                    isActiveUserSend
-                      ? "rounded-br-sm border-transparent bg-cax-brand text-cax-surface-raised"
-                      : "rounded-bl-sm border-cax-border bg-cax-surface text-cax-text",
-                  )}
+                  className={`max-w-3/4 rounded-xl border px-4 py-2 text-sm whitespace-pre-wrap leading-relaxed wrap-anywhere ${isActiveUserSend ? "rounded-br-sm border-transparent bg-cax-brand text-cax-surface-raised" : "rounded-bl-sm border-cax-border bg-cax-surface text-cax-text"}`}
                 >
                   {message.body}
                 </p>

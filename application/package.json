@@ -15,6 +15,8 @@
   "devDependencies": {
     "@types/compression": "1.8.1",
     "audio-decode": "3.3.0",
+    "css-minimizer-webpack-plugin": "8.0.0",
+    "lightningcss": "1.32.0",
     "oxfmt": "0.36.0",
     "oxlint": "1.43.0"
   },

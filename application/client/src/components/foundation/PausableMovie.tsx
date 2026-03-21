@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import { MouseEventHandler, useCallback, useEffect, useRef, useState } from "react";
 
 import { AspectRatioBox } from "@web-speed-hackathon-2026/client/src/components/foundation/AspectRatioBox";
@@ -6,13 +5,14 @@ import { FontAwesomeIcon } from "@web-speed-hackathon-2026/client/src/components
 
 interface Props {
   src: string;
+  priority?: boolean;
 }
 
-export const PausableMovie = ({ src }: Props) => {
+export const PausableMovie = ({ src, priority }: Props) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(!!priority);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -61,17 +61,13 @@ export const PausableMovie = ({ src }: Props) => {
           muted
           playsInline
           className="h-full w-full object-cover"
-          preload="none"
+          fetchPriority={priority ? "high" : "auto"}
+          preload={priority ? "auto" : "none"}
           src={isVisible ? src : undefined}
         />
         <button
           aria-label="動画プレイヤー"
-          className={classNames(
-            "absolute left-1/2 top-1/2 flex items-center justify-center w-16 h-16 text-cax-surface-raised text-3xl bg-cax-overlay/50 rounded-full -translate-x-1/2 -translate-y-1/2",
-            {
-              "opacity-0 group-hover:opacity-100": isPlaying,
-            },
-          )}
+          className={`absolute left-1/2 top-1/2 flex items-center justify-center w-16 h-16 text-cax-surface-raised text-3xl bg-cax-overlay/50 rounded-full -translate-x-1/2 -translate-y-1/2 ${isPlaying ? "opacity-0 group-hover:opacity-100" : ""}`}
           onClick={handleToggle}
           type="button"
         >

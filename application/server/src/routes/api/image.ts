@@ -96,11 +96,16 @@ imageRouter.post("/images", async (req, res) => {
   const imageId = uuidv4();
   const alt = extractImageDescription(req.body);
 
-  const avifBuffer = await sharp(req.body).resize({ width: 640, withoutEnlargement: true }).avif({ quality: 50 }).toBuffer();
+  const WIDTHS = [256, 384] as const;
 
-  const filePath = path.resolve(UPLOAD_PATH, `./images/${imageId}.${EXTENSION}`);
   await fs.mkdir(path.resolve(UPLOAD_PATH, "images"), { recursive: true });
-  await fs.writeFile(filePath, avifBuffer);
+
+  for (const width of WIDTHS) {
+    const buffer = await sharp(req.body).resize({ width, withoutEnlargement: true }).avif({ quality: 20 }).toBuffer();
+    const suffix = width === 384 ? "" : `-${width}w`;
+    const filePath = path.resolve(UPLOAD_PATH, `./images/${imageId}${suffix}.${EXTENSION}`);
+    await fs.writeFile(filePath, buffer);
+  }
 
   return res.status(200).type("application/json").send({ id: imageId, alt });
 });
