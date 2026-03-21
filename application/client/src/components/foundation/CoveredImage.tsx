@@ -6,6 +6,8 @@ import { Modal } from "@web-speed-hackathon-2026/client/src/components/modal/Mod
 interface Props {
   alt: string;
   src: string;
+  srcSet?: string;
+  sizes?: string;
   loading?: "lazy" | "eager";
   priority?: boolean;
 }
@@ -13,7 +15,7 @@ interface Props {
 /**
  * アスペクト比を維持したまま、要素のコンテンツボックス全体を埋めるように画像を拡大縮小します
  */
-export const CoveredImage = ({ alt, src, loading = "lazy", priority }: Props) => {
+export const CoveredImage = ({ alt, src, srcSet, sizes, loading = "lazy", priority }: Props) => {
   const dialogId = useId();
   const handleDialogClick = useCallback((ev: MouseEvent<HTMLDialogElement>) => {
     ev.stopPropagation();
@@ -27,7 +29,9 @@ export const CoveredImage = ({ alt, src, loading = "lazy", priority }: Props) =>
         decoding={priority ? "auto" : "async"}
         fetchPriority={priority ? "high" : "auto"}
         loading={priority ? "eager" : loading}
+        sizes={sizes}
         src={src}
+        srcSet={srcSet}
       />
 
       <button

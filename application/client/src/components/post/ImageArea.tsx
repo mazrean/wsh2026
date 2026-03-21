@@ -2,7 +2,7 @@ import classNames from "classnames";
 
 import { AspectRatioBox } from "@web-speed-hackathon-2026/client/src/components/foundation/AspectRatioBox";
 import { CoveredImage } from "@web-speed-hackathon-2026/client/src/components/foundation/CoveredImage";
-import { getImagePath } from "@web-speed-hackathon-2026/client/src/utils/get_path";
+import { getImagePath, getImageSrcSet } from "@web-speed-hackathon-2026/client/src/utils/get_path";
 
 interface Props {
   images: Models.Image[];
@@ -11,6 +11,8 @@ interface Props {
 }
 
 export const ImageArea = ({ images, loading, priority }: Props) => {
+  const sizes = images.length === 1 ? "(max-width: 640px) 100vw, 640px" : "(max-width: 640px) 50vw, 320px";
+
   return (
     <AspectRatioBox aspectHeight={9} aspectWidth={16}>
       <div className="border-cax-border grid h-full w-full grid-cols-2 grid-rows-2 gap-1 overflow-hidden rounded-lg border">
@@ -26,7 +28,7 @@ export const ImageArea = ({ images, loading, priority }: Props) => {
                 "row-span-2": images.length <= 2 || (images.length === 3 && idx === 0),
               })}
             >
-              <CoveredImage alt={image.alt} loading={loading} priority={priority && idx === 0} src={getImagePath(image.id)} />
+              <CoveredImage alt={image.alt} loading={loading} priority={priority && idx === 0} sizes={sizes} src={getImagePath(image.id)} srcSet={getImageSrcSet(image.id)} />
             </div>
           );
         })}
