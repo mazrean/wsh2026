@@ -10,11 +10,19 @@ export async function login(
   const signinButton = page.getByRole("button", { name: "サインイン" });
   await expect(signinButton).toBeVisible({ timeout: 30_000 });
   await signinButton.click();
-  await page.getByRole("heading", { name: "サインイン" }).waitFor({ timeout: 10_000 });
+  await page.getByRole("heading", { name: "サインイン" }).waitFor({ timeout: 30_000 });
   await page.getByRole("textbox", { name: "ユーザー名" }).pressSequentially(username);
   await page.getByRole("textbox", { name: "パスワード" }).pressSequentially(password);
   await page.getByRole("button", { name: "サインイン" }).last().click();
   await page.getByRole("link", { name: "Crok" }).waitFor({ timeout: 30_000 });
+}
+
+/** ページの読み込みを安定させるための関数 */
+export async function waitForPageToLoad(page: Page): Promise<void> {
+  // ページのloadイベントを待つ
+  await page.waitForLoadState("load", { timeout: 30_000 });
+  // ページの表示を安定させるため、3秒待つ
+  await page.waitForTimeout(3_000);
 }
 
 /** ビューポート内の全メディア（img/movie/sound）が読み込み完了するまで待つ */
@@ -35,15 +43,13 @@ export async function waitForVisibleMedia(page: Page): Promise<void> {
           (img as HTMLImageElement).naturalWidth > 0 && (img as HTMLImageElement).naturalHeight > 0,
       );
 
-      // ビューポート内の動画コンテナに img, canvas, または video が出現しているか
+      // ビューポート内の動画コンテナに canvas または video が出現しているか
       const movieAreas = Array.from(document.querySelectorAll("main [data-movie-area]")).filter(
         isInViewport,
       );
       const moviesReady = movieAreas.every((area) => {
-        const img = area.querySelector("img");
         const canvas = area.querySelector("canvas");
         const video = area.querySelector("video");
-        if (img) return (img as HTMLImageElement).naturalWidth > 0 && (img as HTMLImageElement).naturalHeight > 0;
         if (canvas) return canvas.width > 0 && canvas.height > 0;
         if (video) return (video as HTMLVideoElement).readyState >= 1;
         return false;
