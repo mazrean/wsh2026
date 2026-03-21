@@ -86,7 +86,11 @@ export function initDirectMessage(sequelize: Sequelize) {
         ? conversation.memberId
         : conversation.initiatorId;
 
-    // Emit message event immediately (don't block on count)
+    // Reload with sender association before emitting
+    await message.reload({
+      include: [{ association: "sender", include: [{ association: "profileImage" }] }],
+    });
+
     eventhub.emit(`dm:conversation/${conversation.id}:message`, message);
 
     // Compute unread count with optimized query (no JOIN)
