@@ -6,6 +6,7 @@ import { parseSearchQuery } from "@web-speed-hackathon-2026/server/src/utils/par
 type SSRData = Record<string, unknown>;
 
 const LIMIT = 10;
+const SSR_HOME_LIMIT = 5;
 
 export async function prefetchSSRData(url: string): Promise<SSRData> {
   const data: SSRData = {};
@@ -14,7 +15,7 @@ export async function prefetchSSRData(url: string): Promise<SSRData> {
 
   try {
     if (pathname === "/") {
-      const posts = await Post.findAll({ limit: LIMIT, offset: 0 });
+      const posts = await Post.findAll({ limit: SSR_HOME_LIMIT, offset: 0 });
       data[`/api/v1/posts?limit=${LIMIT}&offset=0`] = posts;
     }
 
