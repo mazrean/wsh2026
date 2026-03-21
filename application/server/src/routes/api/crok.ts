@@ -34,6 +34,7 @@ crokRouter.get("/crok", async (req, res) => {
   const lines = response.split("\n");
   const CHUNK_SIZE = 5;
 
+  const BATCH_SIZE = 20;
   for (let i = 0; i < lines.length; i += CHUNK_SIZE) {
     if (res.closed) break;
 
@@ -42,7 +43,8 @@ crokRouter.get("/crok", async (req, res) => {
     const data = JSON.stringify({ text, done: false });
     res.write(`event: message\nid: ${messageId++}\ndata: ${data}\n\n`);
 
-    if (i + CHUNK_SIZE < lines.length) {
+    // Yield every BATCH_SIZE chunks to let event loop breathe
+    if ((i / CHUNK_SIZE) % BATCH_SIZE === BATCH_SIZE - 1 && i + CHUNK_SIZE < lines.length) {
       await new Promise((resolve) => setImmediate(resolve));
     }
   }
