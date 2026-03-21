@@ -5,7 +5,7 @@ interface Props {
   movie: Models.Movie;
 }
 
-export const MovieArea = ({ movie }: Props) => {
+const MovieArea = ({ movie }: Props) => {
   return (
     <div
       className="border-cax-border bg-cax-surface-subtle relative h-full w-full overflow-hidden rounded-lg border"
@@ -15,3 +15,6 @@ export const MovieArea = ({ movie }: Props) => {
     </div>
   );
 };
+
+export { MovieArea };
+export default MovieArea;
