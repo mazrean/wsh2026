@@ -20,6 +20,7 @@
     "negaposi-analyzer-ja": "1.0.1",
     "normalize.css": "8.0.1",
     "preact": "10.29.0",
+    "preact-render-to-string": "6.6.6",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-helmet": "npm:@dr.pogodin/react-helmet@3.0.4",

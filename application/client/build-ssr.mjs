@@ -19,7 +19,14 @@ await build({
   external: nodeExternals,
   alias: {
     "@web-speed-hackathon-2026/client": path.resolve(__dirname),
+    "react": path.resolve(__dirname, "src/preact-compat-shim.js"),
+    "react-dom": "preact/compat",
+    "react-dom/client": "preact/compat/client",
+    "react-dom/test-utils": "preact/test-utils",
+    "react/jsx-runtime": "preact/jsx-runtime",
+    "react/jsx-dev-runtime": "preact/jsx-runtime",
   },
+  jsxImportSource: "preact",
   loader: {
     ".css": "empty",
   },

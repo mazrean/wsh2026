@@ -1,4 +1,6 @@
-import { ReactNode, useId } from "react";
+import { ReactNode, useState } from "react";
+
+let formFieldCounter = 0;
 import { WrappedFieldProps } from "redux-form";
 
 import { FontAwesomeIcon } from "@web-speed-hackathon-2026/client/src/components/foundation/FontAwesomeIcon";
@@ -11,8 +13,8 @@ interface Props extends WrappedFieldProps {
 }
 
 export const FormInputField = ({ label, leftItem, rightItem, input, meta, ...props }: Props) => {
-  const inputId = useId();
-  const errorMessageId = useId();
+  const [inputId] = useState(() => `field-${formFieldCounter++}`);
+  const [errorMessageId] = useState(() => `field-err-${formFieldCounter++}`);
   const isInvalid = meta.touched && meta.error;
 
   return (

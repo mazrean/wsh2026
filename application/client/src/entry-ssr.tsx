@@ -1,6 +1,6 @@
-import type { Writable } from "node:stream";
+import { Readable, type Writable } from "node:stream";
 
-import { renderToPipeableStream } from "react-dom/server";
+import { renderToStringAsync } from "preact-render-to-string";
 import { Provider } from "react-redux";
 import { StaticRouter } from "react-router";
 import { combineReducers, legacy_createStore as createStore } from "redux";
@@ -31,7 +31,9 @@ export function renderApp(
 ): { abort: () => void } {
   const store = createSSRStore();
 
-  const { pipe, abort } = renderToPipeableStream(
+  let aborted = false;
+
+  renderToStringAsync(
     <SSRDataProvider value={ssrData}>
       <Provider store={store}>
         <StaticRouter location={url}>
@@ -39,18 +41,21 @@ export function renderApp(
         </StaticRouter>
       </Provider>
     </SSRDataProvider>,
-    {
-      onShellReady() {
-        onShellReady({ pipe, abort });
-      },
-      onShellError(error) {
-        onShellError(error);
-      },
-      onError(error) {
-        onError(error);
-      },
+  ).then(
+    (html) => {
+      if (aborted) return;
+      const readable = Readable.from([html]);
+      onShellReady({
+        pipe: (dest: Writable) => readable.pipe(dest),
+        abort: () => readable.destroy(),
+      });
+    },
+    (error) => {
+      if (aborted) return;
+      onShellError(error);
+      onError(error);
     },
   );
 
-  return { abort };
+  return { abort: () => { aborted = true; } };
 }
