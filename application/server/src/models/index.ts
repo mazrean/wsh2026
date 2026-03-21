@@ -137,10 +137,16 @@ export function initModels(sequelize: Sequelize) {
 
   Post.belongsTo(Movie, {
     as: "movie",
+    foreignKey: {
+      name: "movieId",
+    },
   });
 
   Post.belongsTo(Sound, {
     as: "sound",
+    foreignKey: {
+      name: "soundId",
+    },
   });
 
   Post.hasMany(Comment, {
