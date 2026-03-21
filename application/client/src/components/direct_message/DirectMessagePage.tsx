@@ -73,18 +73,25 @@ export const DirectMessagePage = ({
   );
 
   useEffect(() => {
+    let rafId = 0;
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const height = entry.contentRect.height;
         if (height !== scrollHeightRef.current) {
           scrollHeightRef.current = height;
-          window.scrollTo(0, height);
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(() => {
+            window.scrollTo(0, height);
+          });
         }
       }
     });
     observer.observe(document.body);
 
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, []);
 
   if (conversationError != null) {
