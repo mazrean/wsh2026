@@ -6,6 +6,7 @@ import path from "node:path";
 import { Op } from "sequelize";
 
 import { Post } from "@web-speed-hackathon-2026/server/src/models";
+import { POST_LIST_INCLUDE, POST_LIST_ORDER } from "@web-speed-hackathon-2026/server/src/models/Post";
 import { parseSearchQuery } from "@web-speed-hackathon-2026/server/src/utils/parse_search_query.js";
 
 let cachedTokenizer: Tokenizer<IpadicFeatures> | null = null;
@@ -81,11 +82,14 @@ searchRouter.get("/search", async (req, res) => {
 
   // 検索とセンチメント分析を並行実行
   const [posts, sentiment] = await Promise.all([
-    Post.findAll({
+    Post.unscoped().findAll({
       where: whereClause,
       limit,
       offset,
       subQuery: false,
+      attributes: { exclude: ["userId", "movieId", "soundId"] },
+      include: POST_LIST_INCLUDE,
+      order: POST_LIST_ORDER,
     }),
     keywords ? analyzeSentiment(keywords) : Promise.resolve("neutral" as SentimentLabel),
   ]);

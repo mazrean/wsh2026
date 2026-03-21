@@ -2,6 +2,7 @@ import { Router } from "express";
 import httpErrors from "http-errors";
 
 import { Post, User } from "@web-speed-hackathon-2026/server/src/models";
+import { POST_LIST_INCLUDE, POST_LIST_ORDER } from "@web-speed-hackathon-2026/server/src/models/Post";
 
 export const userRouter = Router();
 
@@ -60,12 +61,15 @@ userRouter.get("/users/:username/posts", async (req, res) => {
     throw new httpErrors.NotFound();
   }
 
-  const posts = await Post.findAll({
+  const posts = await Post.unscoped().findAll({
     limit: req.query["limit"] != null ? Number(req.query["limit"]) : undefined,
     offset: req.query["offset"] != null ? Number(req.query["offset"]) : undefined,
     where: {
       userId: user.id,
     },
+    attributes: { exclude: ["userId", "movieId", "soundId"] },
+    include: POST_LIST_INCLUDE,
+    order: POST_LIST_ORDER,
   });
 
   res.header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");

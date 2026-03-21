@@ -22,6 +22,25 @@ export class Post extends Model<InferAttributes<Post>, InferCreationAttributes<P
   declare createdAt: CreationOptional<Date>;
 }
 
+export const POST_LIST_INCLUDE = [
+  {
+    association: "user",
+    attributes: { exclude: ["profileImageId"] },
+    include: [{ association: "profileImage" }],
+  },
+  {
+    association: "images",
+    through: { attributes: [] },
+  },
+  { association: "movie", attributes: ["id"] },
+  { association: "sound", attributes: ["id", "title", "artist"] },
+];
+
+export const POST_LIST_ORDER: [string, string][] = [
+  ["id", "DESC"],
+  ["images", "createdAt", "ASC"],
+] as unknown as [string, string][];
+
 export function initPost(sequelize: Sequelize) {
   Post.init(
     {

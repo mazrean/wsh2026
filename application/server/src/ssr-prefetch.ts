@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 
 import { Comment, Post, User } from "@web-speed-hackathon-2026/server/src/models";
+import { POST_LIST_INCLUDE, POST_LIST_ORDER } from "@web-speed-hackathon-2026/server/src/models/Post";
 import { parseSearchQuery } from "@web-speed-hackathon-2026/server/src/utils/parse_search_query.js";
 
 type SSRData = Record<string, unknown>;
@@ -14,7 +15,13 @@ export async function prefetchSSRData(url: string): Promise<SSRData> {
 
   try {
     if (pathname === "/") {
-      const posts = await Post.findAll({ limit: LIMIT, offset: 0 });
+      const posts = await Post.unscoped().findAll({
+        limit: LIMIT,
+        offset: 0,
+        attributes: { exclude: ["userId", "movieId", "soundId"] },
+        include: POST_LIST_INCLUDE,
+        order: POST_LIST_ORDER,
+      });
       data[`/api/v1/posts?limit=${LIMIT}&offset=0`] = posts;
     }
 
@@ -39,10 +46,13 @@ export async function prefetchSSRData(url: string): Promise<SSRData> {
       const user = await User.findOne({ where: { username } });
       if (user) {
         data[`/api/v1/users/${username}`] = user;
-        const posts = await Post.findAll({
+        const posts = await Post.unscoped().findAll({
           where: { userId: user.get("id") as string },
           limit: LIMIT,
           offset: 0,
+          attributes: { exclude: ["userId", "movieId", "soundId"] },
+          include: POST_LIST_INCLUDE,
+          order: POST_LIST_ORDER,
         });
         data[`/api/v1/users/${username}/posts?limit=${LIMIT}&offset=0`] = posts;
       }
@@ -79,11 +89,14 @@ export async function prefetchSSRData(url: string): Promise<SSRData> {
               }
             : dateWhere;
 
-          const posts = await Post.findAll({
+          const posts = await Post.unscoped().findAll({
             where: whereClause,
             limit: LIMIT,
             offset: 0,
             subQuery: false,
+            attributes: { exclude: ["userId", "movieId", "soundId"] },
+            include: POST_LIST_INCLUDE,
+            order: POST_LIST_ORDER,
           });
 
           const encodedQuery = encodeURIComponent(query);
