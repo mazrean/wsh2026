@@ -56,7 +56,6 @@ postRouter.post("/posts", async (req, res) => {
           through: { attributes: [] },
         },
         { association: "movie" },
-        { association: "sound" },
       ],
     },
   );
