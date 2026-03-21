@@ -232,7 +232,7 @@ directMessageRouter.post("/dm/:conversationId/messages", async (req, res) => {
     conversationId: conversation.id,
     senderId: req.session.userId,
   });
-  await message.reload();
+  // afterSave hook already reloads with sender association — skip redundant reload
 
   return res.status(201).type("application/json").send(message);
 });
