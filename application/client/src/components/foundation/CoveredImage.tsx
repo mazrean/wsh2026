@@ -24,6 +24,7 @@ export const CoveredImage = ({ alt, src, loading = "lazy", priority }: Props) =>
       <img
         alt={alt}
         className="absolute inset-0 h-full w-full object-cover"
+        decoding={priority ? "auto" : "async"}
         fetchPriority={priority ? "high" : "auto"}
         loading={priority ? "eager" : loading}
         src={src}

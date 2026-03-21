@@ -34,7 +34,6 @@ export const DirectMessageContainer = ({ activeUser, authModalId }: Props) => {
 
   const [isPeerTyping, setIsPeerTyping] = useState(false);
   const peerTypingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const loadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadConversation = useCallback(async () => {
     if (activeUser == null) {
@@ -69,7 +68,7 @@ export const DirectMessageContainer = ({ activeUser, authModalId }: Props) => {
         await sendJSON(`/api/v1/dm/${conversationId}/messages`, {
           body: params.body,
         });
-        // WebSocket dm:conversation:message event will trigger loadConversation
+        // WebSocket dm:conversation:message event will append the new message
       } finally {
         setIsSubmitting(false);
       }
@@ -88,18 +87,20 @@ export const DirectMessageContainer = ({ activeUser, authModalId }: Props) => {
 
   useWs(`/api/v1/dm/${conversationId}`, (event: DmUpdateEvent | DmTypingEvent) => {
     if (event.type === "dm:conversation:message") {
-      if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-      loadTimeoutRef.current = setTimeout(() => {
-        void loadConversation().then(() => {
-          if (event.payload.sender.id !== activeUser?.id) {
-            setIsPeerTyping(false);
-            if (peerTypingTimeoutRef.current !== null) {
-              clearTimeout(peerTypingTimeoutRef.current);
-            }
-            peerTypingTimeoutRef.current = null;
-          }
-        });
-      }, 100);
+      setConversation((prev) => {
+        if (prev == null) return prev;
+        return {
+          ...prev,
+          messages: [...prev.messages, event.payload],
+        };
+      });
+      if (event.payload.sender.id !== activeUser?.id) {
+        setIsPeerTyping(false);
+        if (peerTypingTimeoutRef.current !== null) {
+          clearTimeout(peerTypingTimeoutRef.current);
+        }
+        peerTypingTimeoutRef.current = null;
+      }
       void sendRead();
     } else if (event.type === "dm:conversation:typing") {
       setIsPeerTyping(true);

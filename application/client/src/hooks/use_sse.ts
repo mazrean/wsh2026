@@ -20,11 +20,17 @@ export function useSSE<T>(options: SSEOptions<T>): ReturnValues {
   const eventSourceRef = useRef<EventSource | null>(null);
   const contentRef = useRef("");
   const rafRef = useRef<number | null>(null);
+  const lastUpdateRef = useRef<number>(0);
+  const throttleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const stop = useCallback(() => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+    }
+    if (throttleTimerRef.current !== null) {
+      clearTimeout(throttleTimerRef.current);
+      throttleTimerRef.current = null;
     }
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
@@ -43,6 +49,7 @@ export function useSSE<T>(options: SSEOptions<T>): ReturnValues {
     (url: string) => {
       stop();
       contentRef.current = "";
+      lastUpdateRef.current = 0;
       setContent("");
       setIsStreaming(true);
 
@@ -58,6 +65,10 @@ export function useSSE<T>(options: SSEOptions<T>): ReturnValues {
             cancelAnimationFrame(rafRef.current);
             rafRef.current = null;
           }
+          if (throttleTimerRef.current !== null) {
+            clearTimeout(throttleTimerRef.current);
+            throttleTimerRef.current = null;
+          }
           setContent(contentRef.current);
           options.onComplete?.(contentRef.current);
           stop();
@@ -67,11 +78,27 @@ export function useSSE<T>(options: SSEOptions<T>): ReturnValues {
         const newContent = options.onMessage(data, contentRef.current);
         contentRef.current = newContent;
 
-        if (rafRef.current === null) {
-          rafRef.current = requestAnimationFrame(() => {
-            rafRef.current = null;
-            setContent(contentRef.current);
-          });
+        const THROTTLE_MS = 200;
+        const now = Date.now();
+        const elapsed = now - lastUpdateRef.current;
+
+        if (throttleTimerRef.current === null && rafRef.current === null) {
+          if (elapsed >= THROTTLE_MS) {
+            rafRef.current = requestAnimationFrame(() => {
+              rafRef.current = null;
+              lastUpdateRef.current = Date.now();
+              setContent(contentRef.current);
+            });
+          } else {
+            throttleTimerRef.current = setTimeout(() => {
+              throttleTimerRef.current = null;
+              rafRef.current = requestAnimationFrame(() => {
+                rafRef.current = null;
+                lastUpdateRef.current = Date.now();
+                setContent(contentRef.current);
+              });
+            }, THROTTLE_MS - elapsed);
+          }
         }
       };
 
