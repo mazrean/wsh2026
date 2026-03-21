@@ -36,14 +36,14 @@ export const AppContainer = ({ initialActiveUser }: AppContainerProps = {}) => {
 
   const [activeUser, setActiveUser] = useState<Models.User | null>(initialActiveUser ?? null);
   useEffect(() => {
+    if (initialActiveUser !== undefined) return;
+
     void fetchJSON<Models.User>("/api/v1/me")
       .then((user) => {
         setActiveUser(user);
       })
-      .catch(() => {
-        // 未認証 (401) — activeUser は null のまま
-      });
-  }, [setActiveUser]);
+      .catch(() => {});
+  }, [initialActiveUser, setActiveUser]);
   const handleLogout = useCallback(async () => {
     await sendJSON("/api/v1/signout", {});
     setActiveUser(null);
