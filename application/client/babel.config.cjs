@@ -15,6 +15,7 @@ module.exports = {
       {
         development: false,
         runtime: "automatic",
+        importSource: "preact",
       },
     ],
   ],

@@ -1,9 +1,12 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useRef } from "react";
 
 export function useWs<T>(url: string, onMessage: (event: T) => void) {
-  const handleMessage = useEffectEvent((event: MessageEvent) => {
-    onMessage(JSON.parse(event.data));
-  });
+  const onMessageRef = useRef(onMessage);
+  onMessageRef.current = onMessage;
+
+  const handleMessage = (event: MessageEvent) => {
+    onMessageRef.current(JSON.parse(event.data));
+  };
 
   useEffect(() => {
     const ws = new WebSocket(url);

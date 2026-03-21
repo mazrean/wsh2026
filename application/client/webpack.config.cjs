@@ -91,6 +91,12 @@ const config = {
     alias: {
       "bayesian-bm25$": path.resolve(__dirname, "node_modules", "bayesian-bm25/dist/index.js"),
       ["kuromoji$"]: path.resolve(__dirname, "node_modules", "kuromoji/build/kuromoji.js"),
+      "react$": path.resolve(SRC_PATH, "preact-compat-shim.js"),
+      "react-dom$": "preact/compat",
+      "react-dom/client": "preact/compat/client",
+      "react-dom/test-utils": "preact/test-utils",
+      "react/jsx-runtime": "preact/jsx-runtime",
+      "react/jsx-dev-runtime": "preact/jsx-runtime",
     },
     fallback: {
       fs: false,
@@ -105,7 +111,7 @@ const config = {
       maxInitialRequests: 10,
       cacheGroups: {
         react: {
-          test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+          test: /[\\/]node_modules[\\/](preact|react-router|scheduler)[\\/]/,
           name: "react",
           priority: 20,
           chunks: "all",
