@@ -73,36 +73,40 @@ export function initDirectMessage(sequelize: Sequelize) {
   );
 
   DirectMessage.addHook("afterSave", "onDmSaved", async (message) => {
-    const directMessage = await DirectMessage.findByPk(message.get().id);
-    const conversation = await DirectMessageConversation.findByPk(directMessage?.conversationId);
+    const data = message.get();
 
-    if (directMessage == null || conversation == null) {
+    // Use unscoped to avoid loading all messages via defaultScope
+    const conversation = await DirectMessageConversation.unscoped().findByPk(data.conversationId);
+    if (conversation == null) {
       return;
     }
 
     const receiverId =
-      conversation.initiatorId === directMessage.senderId
+      conversation.initiatorId === data.senderId
         ? conversation.memberId
         : conversation.initiatorId;
 
-    const unreadCount = await DirectMessage.count({
-      distinct: true,
+    // Emit message event immediately (don't block on count)
+    eventhub.emit(`dm:conversation/${conversation.id}:message`, message);
+
+    // Compute unread count with optimized query (no JOIN)
+    const receiverConversations = await DirectMessageConversation.unscoped().findAll({
+      attributes: ["id"],
       where: {
+        [Op.or]: [{ initiatorId: receiverId }, { memberId: receiverId }],
+      },
+      raw: true,
+    });
+    const conversationIds = receiverConversations.map((c: { id: string }) => c.id);
+
+    const unreadCount = await DirectMessage.unscoped().count({
+      where: {
+        conversationId: { [Op.in]: conversationIds },
         senderId: { [Op.ne]: receiverId },
         isRead: false,
       },
-      include: [
-        {
-          association: "conversation",
-          where: {
-            [Op.or]: [{ initiatorId: receiverId }, { memberId: receiverId }],
-          },
-          required: true,
-        },
-      ],
     });
 
-    eventhub.emit(`dm:conversation/${conversation.id}:message`, directMessage);
     eventhub.emit(`dm:unread/${receiverId}`, { unreadCount });
   });
 }

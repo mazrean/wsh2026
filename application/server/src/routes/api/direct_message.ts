@@ -107,21 +107,21 @@ directMessageRouter.ws("/dm/unread", async (req, _res) => {
     eventhub.off(`dm:unread/${req.session.userId}`, handler);
   });
 
-  const unreadCount = await DirectMessage.count({
-    distinct: true,
+  const receiverConversations = await DirectMessageConversation.unscoped().findAll({
+    attributes: ["id"],
     where: {
+      [Op.or]: [{ initiatorId: req.session.userId }, { memberId: req.session.userId }],
+    },
+    raw: true,
+  });
+  const conversationIds = receiverConversations.map((c: { id: string }) => c.id);
+
+  const unreadCount = await DirectMessage.unscoped().count({
+    where: {
+      conversationId: { [Op.in]: conversationIds },
       senderId: { [Op.ne]: req.session.userId },
       isRead: false,
     },
-    include: [
-      {
-        association: "conversation",
-        where: {
-          [Op.or]: [{ initiatorId: req.session.userId }, { memberId: req.session.userId }],
-        },
-        required: true,
-      },
-    ],
   });
 
   eventhub.emit(`dm:unread/${req.session.userId}`, { unreadCount });
@@ -264,21 +264,21 @@ directMessageRouter.post("/dm/:conversationId/read", async (req, res) => {
     },
   );
 
-  const unreadCount = await DirectMessage.count({
-    distinct: true,
+  const receiverConversations = await DirectMessageConversation.unscoped().findAll({
+    attributes: ["id"],
     where: {
+      [Op.or]: [{ initiatorId: req.session.userId }, { memberId: req.session.userId }],
+    },
+    raw: true,
+  });
+  const conversationIds = receiverConversations.map((c: { id: string }) => c.id);
+
+  const unreadCount = await DirectMessage.unscoped().count({
+    where: {
+      conversationId: { [Op.in]: conversationIds },
       senderId: { [Op.ne]: req.session.userId },
       isRead: false,
     },
-    include: [
-      {
-        association: "conversation",
-        where: {
-          [Op.or]: [{ initiatorId: req.session.userId }, { memberId: req.session.userId }],
-        },
-        required: true,
-      },
-    ],
   });
 
   eventhub.emit(`dm:unread/${req.session.userId}`, { unreadCount });
