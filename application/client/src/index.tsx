@@ -7,7 +7,7 @@ import { type SSRData, SSRDataProvider } from "@web-speed-hackathon-2026/client/
 import { store } from "@web-speed-hackathon-2026/client/src/store";
 
 const ssrData: SSRData = (window as unknown as { __SSR_DATA__?: SSRData }).__SSR_DATA__ ?? {};
-const initialActiveUser = (ssrData["__activeUser__"] as Models.User | undefined) ?? null;
+const initialActiveUser = ssrData["__activeUser__"] as Models.User | undefined;
 delete ssrData["__activeUser__"];
 
 const app = (
