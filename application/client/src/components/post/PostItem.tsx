@@ -21,6 +21,7 @@ export const PostItem = ({ post }: Props) => {
             >
               <img
                 alt={post.user.profileImage.alt}
+                loading="lazy"
                 src={getProfileImagePath(post.user.profileImage.id)}
               />
             </Link>
@@ -50,7 +51,7 @@ export const PostItem = ({ post }: Props) => {
           </div>
           {post.images?.length > 0 ? (
             <div className="relative mt-2 w-full">
-              <ImageArea images={post.images} loading="eager" />
+              <ImageArea images={post.images} loading="eager" priority />
             </div>
           ) : null}
           {post.movie ? (
