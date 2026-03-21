@@ -6,6 +6,7 @@ import { fileTypeFromBuffer } from "file-type";
 import httpErrors from "http-errors";
 import { v4 as uuidv4 } from "uuid";
 
+import { Sound } from "@web-speed-hackathon-2026/server/src/models";
 import { UPLOAD_PATH } from "@web-speed-hackathon-2026/server/src/paths";
 import { extractMetadataFromSound } from "@web-speed-hackathon-2026/server/src/utils/extract_metadata_from_sound";
 import { computeSoundPeaks } from "@web-speed-hackathon-2026/server/src/utils/compute_sound_peaks";
@@ -39,6 +40,12 @@ soundRouter.post("/sounds", async (req, res) => {
   const peaksDir = path.resolve(UPLOAD_PATH, "sounds/peaks");
   await fs.mkdir(peaksDir, { recursive: true });
   await fs.writeFile(path.join(peaksDir, `${soundId}.json`), JSON.stringify(peaks));
+
+  await Sound.create({
+    id: soundId,
+    title: title ?? "Unknown",
+    artist: artist ?? "Unknown",
+  });
 
   return res.status(200).type("application/json").send({ artist, id: soundId, title });
 });
