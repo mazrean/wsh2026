@@ -30,10 +30,8 @@ crokRouter.get("/crok", async (req, res) => {
 
   let messageId = 0;
 
-  for (const char of response) {
-    if (res.closed) break;
-
-    const data = JSON.stringify({ text: char, done: false });
+  if (!res.closed) {
+    const data = JSON.stringify({ text: response, done: false });
     res.write(`event: message\nid: ${messageId++}\ndata: ${data}\n\n`);
   }
 

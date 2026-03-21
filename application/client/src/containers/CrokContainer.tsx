@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { Helmet } from "react-helmet";
 
 import { CrokGate } from "@web-speed-hackathon-2026/client/src/components/crok/CrokGate";
@@ -35,19 +35,20 @@ export const CrokContainer = ({ activeUser, authModalId }: Props) => {
   const { content, isStreaming, start } = useSSE<Models.SSEChunk>(sseOptions);
 
   const currentAssistantContent = isStreaming || content ? content : null;
+  const deferredContent = useDeferredValue(currentAssistantContent);
 
   const displayMessages = useMemo(() => {
-    if (currentAssistantContent !== null) {
+    if (deferredContent !== null) {
       const lastMessage = messages[messages.length - 1];
       if (lastMessage?.role === "assistant") {
         return [
           ...messages.slice(0, -1),
-          { role: "assistant" as const, content: currentAssistantContent },
+          { role: "assistant" as const, content: deferredContent },
         ];
       }
     }
     return messages;
-  }, [messages, currentAssistantContent]);
+  }, [messages, deferredContent]);
 
   const sendMessage = useCallback(
     (userInput: string) => {
