@@ -3,7 +3,7 @@ export function getImagePath(imageId: string): string {
 }
 
 export function getImageSrcSet(imageId: string): string {
-  return `/images/${imageId}-256w.avif 256w, /images/${imageId}-384w.avif 384w, /images/${imageId}.avif 640w`;
+  return `/images/${imageId}-256w.avif 256w, /images/${imageId}.avif 384w`;
 }
 
 export function getMoviePath(movieId: string): string {

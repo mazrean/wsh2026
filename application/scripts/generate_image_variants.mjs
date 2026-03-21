@@ -10,7 +10,7 @@ const sharp = require("sharp");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const IMAGES_DIR = path.resolve(__dirname, "../public/images");
-const VARIANT_WIDTHS = [256, 384];
+const VARIANT_WIDTHS = [256];
 
 async function main() {
   const files = await fs.readdir(IMAGES_DIR);
@@ -36,7 +36,7 @@ async function main() {
 
       const buffer = await sharp(srcPath)
         .resize({ width, withoutEnlargement: true })
-        .avif({ quality: 50 })
+        .avif({ quality: 20 })
         .toBuffer();
 
       await fs.writeFile(outPath, buffer);

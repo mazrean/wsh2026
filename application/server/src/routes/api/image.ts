@@ -96,13 +96,13 @@ imageRouter.post("/images", async (req, res) => {
   const imageId = uuidv4();
   const alt = extractImageDescription(req.body);
 
-  const WIDTHS = [256, 384, 640] as const;
+  const WIDTHS = [256, 384] as const;
 
   await fs.mkdir(path.resolve(UPLOAD_PATH, "images"), { recursive: true });
 
   for (const width of WIDTHS) {
-    const buffer = await sharp(req.body).resize({ width, withoutEnlargement: true }).avif({ quality: 50 }).toBuffer();
-    const suffix = width === 640 ? "" : `-${width}w`;
+    const buffer = await sharp(req.body).resize({ width, withoutEnlargement: true }).avif({ quality: 20 }).toBuffer();
+    const suffix = width === 384 ? "" : `-${width}w`;
     const filePath = path.resolve(UPLOAD_PATH, `./images/${imageId}${suffix}.${EXTENSION}`);
     await fs.writeFile(filePath, buffer);
   }
