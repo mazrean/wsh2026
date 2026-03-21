@@ -218,4 +218,7 @@ $RECYCLE.BIN/
 # GGUF models
 server/models/
 
+# Subset fonts (generated at build time)
+client/src/fonts/katex-subset/
+
 # End of https://www.toptal.com/developers/gitignore/api/node,macos,linux,windows
