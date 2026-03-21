@@ -4,7 +4,7 @@ interface Props {
   sound: Models.Sound;
 }
 
-export const SoundArea = ({ sound }: Props) => {
+const SoundArea = ({ sound }: Props) => {
   return (
     <div
       className="border-cax-border relative h-full w-full overflow-hidden rounded-lg border"
@@ -14,3 +14,6 @@ export const SoundArea = ({ sound }: Props) => {
     </div>
   );
 };
+
+export { SoundArea };
+export default SoundArea;

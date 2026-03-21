@@ -30,16 +30,23 @@ soundRouter.post("/sounds", async (req, res) => {
 
   const soundId = uuidv4();
 
-  const { artist, title } = await extractMetadataFromSound(req.body);
+  // Run metadata extraction and peaks computation in parallel
+  const [{ artist, title }, peaks] = await Promise.all([
+    extractMetadataFromSound(req.body),
+    computeSoundPeaks(req.body),
+  ]);
 
-  const filePath = path.resolve(UPLOAD_PATH, `./sounds/${soundId}.${type.ext}`);
-  await fs.mkdir(path.resolve(UPLOAD_PATH, "sounds"), { recursive: true });
-  await fs.writeFile(filePath, req.body);
-
-  const peaks = await computeSoundPeaks(req.body);
+  // Write sound file and peaks file in parallel
+  const soundsDir = path.resolve(UPLOAD_PATH, "sounds");
   const peaksDir = path.resolve(UPLOAD_PATH, "sounds/peaks");
-  await fs.mkdir(peaksDir, { recursive: true });
-  await fs.writeFile(path.join(peaksDir, `${soundId}.json`), JSON.stringify(peaks));
+  await Promise.all([
+    fs.mkdir(soundsDir, { recursive: true }).then(() =>
+      fs.writeFile(path.resolve(soundsDir, `${soundId}.${type.ext}`), req.body),
+    ),
+    fs.mkdir(peaksDir, { recursive: true }).then(() =>
+      fs.writeFile(path.join(peaksDir, `${soundId}.json`), JSON.stringify(peaks)),
+    ),
+  ]);
 
   await Sound.create({
     id: soundId,

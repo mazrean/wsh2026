@@ -41,6 +41,10 @@ crokRouter.get("/crok", async (req, res) => {
     const text = i + CHUNK_SIZE < lines.length ? chunk + "\n" : chunk;
     const data = JSON.stringify({ text, done: false });
     res.write(`event: message\nid: ${messageId++}\ndata: ${data}\n\n`);
+
+    if (i + CHUNK_SIZE < lines.length) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
   }
 
   if (!res.closed) {

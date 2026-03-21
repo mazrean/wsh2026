@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useSSRData } from "@web-speed-hackathon-2026/client/src/context/SSRDataContext";
 
-const LIMIT = 10;
+const LIMIT = 30;
 
 interface ReturnValues<T> {
   data: Array<T>;
@@ -91,7 +91,7 @@ export function useInfiniteFetch<T>(
     };
 
     fetchMore();
-  }, [fetchMore]);
+  }, [apiPath, fetchMore]);
 
   return {
     ...result,

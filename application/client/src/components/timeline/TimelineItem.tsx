@@ -1,11 +1,12 @@
-import React, { MouseEventHandler, useCallback } from "react";
+import React, { lazy, MouseEventHandler, Suspense, useCallback } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { ImageArea } from "@web-speed-hackathon-2026/client/src/components/post/ImageArea";
-import { MovieArea } from "@web-speed-hackathon-2026/client/src/components/post/MovieArea";
-import { SoundArea } from "@web-speed-hackathon-2026/client/src/components/post/SoundArea";
 import { TranslatableText } from "@web-speed-hackathon-2026/client/src/components/post/TranslatableText";
 import { getProfileImagePath } from "@web-speed-hackathon-2026/client/src/utils/get_path";
+
+const MovieArea = lazy(() => import("@web-speed-hackathon-2026/client/src/components/post/MovieArea"));
+const SoundArea = lazy(() => import("@web-speed-hackathon-2026/client/src/components/post/SoundArea"));
 
 const dateFormatter = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric" });
 
@@ -93,12 +94,16 @@ export const TimelineItem = React.memo(({ post }: Props) => {
           ) : null}
           {post.movie ? (
             <div className="relative mt-2 w-full">
-              <MovieArea movie={post.movie} />
+              <Suspense fallback={<div className="aspect-video" />}>
+                <MovieArea movie={post.movie} />
+              </Suspense>
             </div>
           ) : null}
           {post.sound ? (
             <div className="relative mt-2 w-full">
-              <SoundArea sound={post.sound} />
+              <Suspense fallback={<div className="h-20" />}>
+                <SoundArea sound={post.sound} />
+              </Suspense>
             </div>
           ) : null}
         </div>

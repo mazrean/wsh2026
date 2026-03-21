@@ -1,11 +1,12 @@
 import { Op } from "sequelize";
 
 import { Comment, Post, User } from "@web-speed-hackathon-2026/server/src/models";
+import { POST_LIST_INCLUDE, POST_LIST_ORDER } from "@web-speed-hackathon-2026/server/src/models/Post";
 import { parseSearchQuery } from "@web-speed-hackathon-2026/server/src/utils/parse_search_query.js";
 
 type SSRData = Record<string, unknown>;
 
-const LIMIT = 10;
+const LIMIT = 30;
 const SSR_HOME_LIMIT = 5;
 
 export async function prefetchSSRData(url: string): Promise<SSRData> {
@@ -15,7 +16,13 @@ export async function prefetchSSRData(url: string): Promise<SSRData> {
 
   try {
     if (pathname === "/") {
-      const posts = await Post.findAll({ limit: SSR_HOME_LIMIT, offset: 0 });
+      const posts = await Post.unscoped().findAll({
+        limit: SSR_HOME_LIMIT,
+        offset: 0,
+        attributes: { exclude: ["userId", "movieId", "soundId"] },
+        include: POST_LIST_INCLUDE,
+        order: POST_LIST_ORDER,
+      });
       data[`/api/v1/posts?limit=${LIMIT}&offset=0`] = posts;
     }
 
@@ -40,10 +47,13 @@ export async function prefetchSSRData(url: string): Promise<SSRData> {
       const user = await User.findOne({ where: { username } });
       if (user) {
         data[`/api/v1/users/${username}`] = user;
-        const posts = await Post.findAll({
+        const posts = await Post.unscoped().findAll({
           where: { userId: user.get("id") as string },
           limit: LIMIT,
           offset: 0,
+          attributes: { exclude: ["userId", "movieId", "soundId"] },
+          include: POST_LIST_INCLUDE,
+          order: POST_LIST_ORDER,
         });
         data[`/api/v1/users/${username}/posts?limit=${LIMIT}&offset=0`] = posts;
       }
@@ -80,12 +90,25 @@ export async function prefetchSSRData(url: string): Promise<SSRData> {
               }
             : dateWhere;
 
-          const posts = await Post.findAll({
+          // ページング付きID取得
+          const matchedIds = await Post.unscoped().findAll({
+            attributes: ["id"],
             where: whereClause,
             limit: LIMIT,
             offset: 0,
             subQuery: false,
+            include: [{ association: "user", attributes: [] }],
+            group: ["Post.id"],
           });
+
+          const posts = matchedIds.length > 0
+            ? await Post.unscoped().findAll({
+                where: { id: matchedIds.map((p) => p.id) },
+                attributes: { exclude: ["userId", "movieId", "soundId"] },
+                include: POST_LIST_INCLUDE,
+                order: POST_LIST_ORDER,
+              })
+            : [];
 
           const encodedQuery = encodeURIComponent(query);
           data[`/api/v1/search?q=${encodedQuery}&limit=${LIMIT}&offset=0`] = posts;

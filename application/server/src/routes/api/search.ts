@@ -6,6 +6,7 @@ import path from "node:path";
 import { Op } from "sequelize";
 
 import { Post } from "@web-speed-hackathon-2026/server/src/models";
+import { POST_LIST_INCLUDE, POST_LIST_ORDER } from "@web-speed-hackathon-2026/server/src/models/Post";
 import { parseSearchQuery } from "@web-speed-hackathon-2026/server/src/utils/parse_search_query.js";
 
 let cachedTokenizer: Tokenizer<IpadicFeatures> | null = null;
@@ -79,17 +80,35 @@ searchRouter.get("/search", async (req, res) => {
       }
     : dateWhere;
 
-  // 検索とセンチメント分析を並行実行
-  const [posts, sentiment] = await Promise.all([
-    Post.findAll({
+  // ページング付き検索・総件数・センチメント分析を並行実行
+  const [matchedIds, total, sentiment] = await Promise.all([
+    Post.unscoped().findAll({
+      attributes: ["id"],
       where: whereClause,
       limit,
       offset,
       subQuery: false,
+      include: [{ association: "user", attributes: [] }],
+      group: ["Post.id"],
+    }),
+    Post.unscoped().count({
+      where: whereClause,
+      include: [{ association: "user", attributes: [] }],
+      distinct: true,
     }),
     keywords ? analyzeSentiment(keywords) : Promise.resolve("neutral" as SentimentLabel),
   ]);
 
+  // IDでfull dataを取得
+  const posts = matchedIds.length > 0
+    ? await Post.unscoped().findAll({
+        where: { id: matchedIds.map((p) => p.id) },
+        attributes: { exclude: ["userId", "movieId", "soundId"] },
+        include: POST_LIST_INCLUDE,
+        order: POST_LIST_ORDER,
+      })
+    : [];
+
   res.header("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
-  return res.status(200).type("application/json").send({ posts, sentiment });
+  return res.status(200).type("application/json").send({ posts, total, sentiment });
 });
