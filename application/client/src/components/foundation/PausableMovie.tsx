@@ -6,13 +6,14 @@ import { FontAwesomeIcon } from "@web-speed-hackathon-2026/client/src/components
 
 interface Props {
   src: string;
+  priority?: boolean;
 }
 
-export const PausableMovie = ({ src }: Props) => {
+export const PausableMovie = ({ src, priority }: Props) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(!!priority);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -61,7 +62,8 @@ export const PausableMovie = ({ src }: Props) => {
           muted
           playsInline
           className="h-full w-full object-cover"
-          preload="none"
+          fetchPriority={priority ? "high" : "auto"}
+          preload={priority ? "auto" : "none"}
           src={isVisible ? src : undefined}
         />
         <button
