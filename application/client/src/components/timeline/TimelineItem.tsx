@@ -96,7 +96,7 @@ export const TimelineItem = React.memo(({ post, priority }: Props) => {
           {post.movie ? (
             <div className="relative mt-2 w-full">
               <Suspense fallback={<div className="aspect-video" />}>
-                <MovieArea movie={post.movie} />
+                <MovieArea movie={post.movie} priority={priority} />
               </Suspense>
             </div>
           ) : null}
