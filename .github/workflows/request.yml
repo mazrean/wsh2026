@@ -34,13 +34,13 @@ jobs:
           gh api -X POST repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions -f content=+1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: peter-murray/issue-forms-body-parser@22e5d90e6a607073d08891bc036461971cbcfb45 # renovate: tag=v4.2.1
+      - uses: peter-murray/issue-forms-body-parser@v4.2.1
         id: issue-parsed
         with:
           issue_id: ${{ github.event.issue.number }}
           label_marker_start: "{{"
           label_marker_end: "}}"
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # renovate: tag=v4.2.2
+      - uses: actions/checkout@v4.2.2
         with:
           fetch-depth: 0
       - run: |
